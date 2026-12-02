@@ -18,6 +18,12 @@ import {
   PrivacyPolicyPage,
   TermsConditionsPage,
 } from './components/StaticPages';
+import {
+  DEFAULT_BLOGS,
+  DEFAULT_CIRCULARS,
+  DEFAULT_EVENTS,
+  DEFAULT_NEWS,
+} from './data/defaultPortalData';
 import type {
   BlogPost,
   BreakingNewsItem,
@@ -26,41 +32,41 @@ import type {
   PageView,
 } from './types';
 
+async function fetchJsonArray<T>(url: string): Promise<T[] | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const contentType = res.headers.get('content-type') || '';
+    if (!contentType.includes('application/json')) return null;
+    const data = await res.json();
+    return Array.isArray(data) ? (data as T[]) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>('home');
-  const [news, setNews] = useState<BreakingNewsItem[]>([]);
-  const [circulars, setCirculars] = useState<OfficialCircular[]>([]);
-  const [blogs, setBlogs] = useState<BlogPost[]>([]);
-  const [events, setEvents] = useState<OrganizationEvent[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [news, setNews] = useState<BreakingNewsItem[]>(DEFAULT_NEWS);
+  const [circulars, setCirculars] = useState<OfficialCircular[]>(DEFAULT_CIRCULARS);
+  const [blogs, setBlogs] = useState<BlogPost[]>(DEFAULT_BLOGS);
+  const [events, setEvents] = useState<OrganizationEvent[]>(DEFAULT_EVENTS);
+  const [loading, setLoading] = useState(false);
   const [selectedNews, setSelectedNews] = useState<BreakingNewsItem | null>(null);
   const [portalOpen, setPortalOpen] = useState(false);
 
   const loadPublicData = useCallback(async () => {
-    try {
-      const [newsRes, circRes, blogsRes, eventsRes] = await Promise.all([
-        fetch('/api/news'),
-        fetch('/api/circulars'),
-        fetch('/api/blogs'),
-        fetch('/api/events'),
-      ]);
-      if (newsRes.ok) {
-        setNews((await newsRes.json()) as BreakingNewsItem[]);
-      }
-      if (circRes.ok) {
-        setCirculars((await circRes.json()) as OfficialCircular[]);
-      }
-      if (blogsRes.ok) {
-        setBlogs((await blogsRes.json()) as BlogPost[]);
-      }
-      if (eventsRes.ok) {
-        setEvents((await eventsRes.json()) as OrganizationEvent[]);
-      }
-    } catch (err) {
-      console.error('Failed to fetch portal bulletins:', err);
-    } finally {
-      setLoading(false);
-    }
+    const [liveNews, liveCirculars, liveBlogs, liveEvents] = await Promise.all([
+      fetchJsonArray<BreakingNewsItem>('/api/news'),
+      fetchJsonArray<OfficialCircular>('/api/circulars'),
+      fetchJsonArray<BlogPost>('/api/blogs'),
+      fetchJsonArray<OrganizationEvent>('/api/events'),
+    ]);
+    if (liveNews) setNews(liveNews);
+    if (liveCirculars) setCirculars(liveCirculars);
+    if (liveBlogs) setBlogs(liveBlogs);
+    if (liveEvents) setEvents(liveEvents);
+    setLoading(false);
   }, []);
 
   useEffect(() => {

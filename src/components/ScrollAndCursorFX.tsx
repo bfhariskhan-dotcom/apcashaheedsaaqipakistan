@@ -73,9 +73,9 @@ export function RevealBlock({ children, className = '', delay = 0 }: RevealBlock
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0.92, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.35, delay, ease: [0.16, 1, 0.3, 1] }}
       className={className}
     >

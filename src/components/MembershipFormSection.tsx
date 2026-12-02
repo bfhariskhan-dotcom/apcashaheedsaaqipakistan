@@ -161,15 +161,39 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Please check all required fields and try again.');
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (!res.ok) {
+          setErrorMsg(data.error || 'Please check all required fields and try again.');
+          return;
+        }
+        setSubmittedRecord(data as MembershipApplication);
+        onSubmitted?.(data as MembershipApplication);
         return;
       }
-      setSubmittedRecord(data as MembershipApplication);
-      onSubmitted?.(data as MembershipApplication);
+      throw new Error('STATIC_HOST');
     } catch {
-      setErrorMsg('Network error while saving membership form. Please try again.');
+      // Static-hosting fallback (e.g., Hostinger dist/ deployment without Node API)
+      try {
+        const storageKey = 'apca_local_memberships';
+        const existingRaw = localStorage.getItem(storageKey);
+        const existing: MembershipApplication[] = existingRaw ? JSON.parse(existingRaw) : [];
+        const seq = String(existing.length + 1).padStart(4, '0');
+        const localRecord: MembershipApplication = {
+          ...form,
+          id: `mem-local-${Date.now()}`,
+          applicationRef: `APCA-2026-${seq}`,
+          membershipNo: '',
+          status: 'pending',
+          submittedAt: new Date().toISOString(),
+        };
+        localStorage.setItem(storageKey, JSON.stringify([localRecord, ...existing]));
+        setSubmittedRecord(localRecord);
+        onSubmitted?.(localRecord);
+      } catch {
+        setErrorMsg('Could not save membership form locally. You can still send it on WhatsApp.');
+      }
     } finally {
       setSubmitting(false);
     }
