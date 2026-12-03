@@ -1,0 +1,227 @@
+{
+  "entities": {
+    "BreakingNewsItem": {
+      "title": "BreakingNewsItem",
+      "description": "Ticker bulletin published by APCA Shaheed Saaqi Secretariat",
+      "type": "object",
+      "properties": {
+        "headline": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "wing": { "type": "string", "enum": ["Pakistan Central", "Sindh Provincial"] },
+        "urgent": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "publishedAt": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["headline", "summary", "wing", "urgent", "active", "publishedAt"]
+    },
+    "OfficialCircular": {
+      "title": "OfficialCircular",
+      "description": "Official letter, notification, circular, or press release",
+      "type": "object",
+      "properties": {
+        "referenceNo": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": ["Notification", "Official Letter", "Circular", "Press Release"]
+        },
+        "wing": { "type": "string", "enum": ["Pakistan Central", "Sindh Provincial"] },
+        "issueDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "issuedBy": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 12000 },
+        "attachmentDataUrl": { "type": "string", "maxLength": 600000 },
+        "attachmentName": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "minLength": 4, "maxLength": 64 }
+      },
+      "required": ["referenceNo", "category", "wing", "issueDate", "issuedBy", "subject", "body", "createdAt"]
+    },
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Editorial blog article published on the portal",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 260 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "author": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "publishedAt": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "excerpt": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
+        "imageUrl": { "type": "string", "maxLength": 600000 }
+      },
+      "required": ["title", "category", "author", "publishedAt", "excerpt", "content"]
+    },
+    "OrganizationEvent": {
+      "title": "OrganizationEvent",
+      "description": "Upcoming convention, seminar, or membership camp",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "date": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "time": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "wing": { "type": "string", "enum": ["Pakistan Central", "Sindh Provincial"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "imageUrl": { "type": "string", "maxLength": 600000 }
+      },
+      "required": ["title", "date", "time", "location", "wing", "description"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Frequently asked question displayed on the website",
+      "type": "object",
+      "properties": {
+        "question": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "answer": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["question", "answer", "sortOrder"]
+    },
+    "OfficeBearer": {
+      "title": "OfficeBearer",
+      "description": "Central or Provincial office bearer listed in the Secretariat directory",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "designation": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "wing": { "type": "string", "enum": ["Pakistan Central", "Sindh Provincial"] },
+        "phone": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["name", "designation", "wing", "phone", "sortOrder"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Public website contact details and social links",
+      "type": "object",
+      "properties": {
+        "phoneHelpline": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "whatsappChannelUrl": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "facebookPageUrl": { "type": "string", "minLength": 4, "maxLength": 500 },
+        "officialEmail": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "domainName": { "type": "string", "minLength": 4, "maxLength": 160 }
+      },
+      "required": [
+        "phoneHelpline",
+        "whatsappNumber",
+        "whatsappChannelUrl",
+        "facebookPageUrl",
+        "officialEmail",
+        "domainName"
+      ]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Official APCA Shaheed Saaqi 11-column Membership Form submission",
+      "type": "object",
+      "properties": {
+        "applicationRef": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "membershipNo": { "type": "string", "maxLength": 20 },
+        "status": { "type": "string", "enum": ["pending", "verified", "rejected"] },
+        "cnic": { "type": "string", "pattern": "^[0-9]{13}$", "minLength": 13, "maxLength": 13 },
+        "district": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "province": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "fatherNameWithCaste": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "designation": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "dateOfBirth": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "dateOfAppointment": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "departmentAddress": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "residentialAddress": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "officePhone": { "type": "string", "maxLength": 40 },
+        "mobileWhatsApp": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "bloodGroup": { "type": "string", "maxLength": 12 },
+        "signatureName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "declarationAccepted": { "type": "boolean" },
+        "cnicCopyDataUrl": { "type": "string", "maxLength": 600000 },
+        "photoDataUrl": { "type": "string", "maxLength": 600000 },
+        "submittedAt": { "type": "string", "minLength": 4, "maxLength": 64 }
+      },
+      "required": [
+        "applicationRef",
+        "membershipNo",
+        "status",
+        "cnic",
+        "district",
+        "province",
+        "name",
+        "fatherNameWithCaste",
+        "designation",
+        "dateOfBirth",
+        "dateOfAppointment",
+        "departmentAddress",
+        "residentialAddress",
+        "mobileWhatsApp",
+        "signatureName",
+        "declarationAccepted",
+        "submittedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized APCA Firebase Admin user entry keyed by Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["Chairman", "President", "General Secretary", "Admin"] },
+        "phone": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["email", "name", "role"]
+    },
+    "AdminUploadConfig": {
+      "title": "AdminUploadConfig",
+      "description": "Private admin-only upload integration settings (ImgBB API key)",
+      "type": "object",
+      "properties": {
+        "imgbbApiKey": { "type": "string", "maxLength": 128 }
+      }
+    }
+  },
+  "firestore": {
+    "/news/{newsId}": {
+      "schema": { "$ref": "#/entities/BreakingNewsItem" },
+      "description": "Publicly readable breaking news ticker items; admin write-only"
+    },
+    "/circulars/{circularId}": {
+      "schema": { "$ref": "#/entities/OfficialCircular" },
+      "description": "Publicly readable official letters, notifications & circulars; admin write-only"
+    },
+    "/blogs/{blogId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Publicly readable blog articles; admin write-only"
+    },
+    "/events/{eventId}": {
+      "schema": { "$ref": "#/entities/OrganizationEvent" },
+      "description": "Publicly readable upcoming events; admin write-only"
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Publicly readable FAQ items; admin write-only"
+    },
+    "/officeBearers/{bearerId}": {
+      "schema": { "$ref": "#/entities/OfficeBearer" },
+      "description": "Publicly readable Central & Provincial leadership directory; admin write-only"
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Website contact & social settings document (site); admin write-only"
+    },
+    "/memberships/{membershipId}": {
+      "schema": { "$ref": "#/entities/MembershipApplication" },
+      "description": "Applicant membership submissions (public create-only pending; admin read/update/delete)"
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin role registry keyed by Firebase Auth UID"
+    },
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminUploadConfig" },
+      "description": "Private admin-only upload integration settings"
+    }
+  }
+}

@@ -8,7 +8,13 @@ import {
   MapPin,
   X,
 } from 'lucide-react';
-import type { BlogPost, OrganizationEvent, PageView } from '../types';
+import type {
+  BlogPost,
+  FaqItem,
+  OrganizationEvent,
+  PageView,
+  SiteSettings,
+} from '../types';
 import { RevealBlock } from './ScrollAndCursorFX';
 import { SiteImage } from './SiteImage';
 import { SITE_IMAGES } from '../assets/siteImages';
@@ -16,6 +22,8 @@ import { SITE_IMAGES } from '../assets/siteImages';
 interface CommunitySectionsProps {
   blogs: BlogPost[];
   events: OrganizationEvent[];
+  faqs: FaqItem[];
+  siteSettings: SiteSettings;
   onNavigatePage: (page: PageView) => void;
 }
 
@@ -54,43 +62,30 @@ const TERMS_SLIDES = [
   },
 ];
 
-const FAQ_ITEMS = [
-  {
-    q: 'How do I complete the Membership Form online?',
-    a: 'Enter your CNIC, District, Province, and columns 01–11 in the Membership Form section, accept the declaration, and click Save on Website or Send on WhatsApp.',
-  },
-  {
-    q: 'Who can join APCA Shaheed Saaqi?',
-    a: 'Serving government clerical and ministerial staff (Junior Clerks, Senior Clerks, Assistants, and allied cadres) across Sindh and Pakistan are eligible.',
-  },
-  {
-    q: 'How do I get my Membership Number?',
-    a: 'After submission you receive an Application Ref (e.g. APCA-2026-0001). Admin verifies your CNIC and issues your 6-digit Membership Number.',
-  },
-  {
-    q: 'How can I contact the Secretariat?',
-    a: 'Use the WhatsApp button, call 03313401806, join our WhatsApp Channel, or email apcashahedsaqisindh@gmail.com.',
-  },
-];
-
 export function CommunitySections({
   blogs,
   events,
+  faqs,
+  siteSettings,
   onNavigatePage,
 }: CommunitySectionsProps) {
   const [activeBlog, setActiveBlog] = useState<BlogPost | null>(null);
   const [termIndex, setTermIndex] = useState(0);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const termsSlides = TERMS_SLIDES.map((s) => ({
+    ...s,
+    body: s.body.replace('apcashaheedsaaqipakistan.com', siteSettings.domainName),
+  }));
 
   const prevTerm = () => {
-    setTermIndex((prev) => (prev - 1 + TERMS_SLIDES.length) % TERMS_SLIDES.length);
+    setTermIndex((prev) => (prev - 1 + termsSlides.length) % termsSlides.length);
   };
 
   const nextTerm = () => {
-    setTermIndex((prev) => (prev + 1) % TERMS_SLIDES.length);
+    setTermIndex((prev) => (prev + 1) % termsSlides.length);
   };
 
-  const currentSlide = TERMS_SLIDES[termIndex];
+  const currentSlide = termsSlides[termIndex];
 
   return (
     <>
@@ -124,7 +119,7 @@ export function CommunitySections({
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden border-b border-stone-200 bg-stone-100">
                     <SiteImage
-                      src={EVENT_IMAGES[idx % EVENT_IMAGES.length]}
+                      src={evt.imageUrl || EVENT_IMAGES[idx % EVENT_IMAGES.length]}
                       alt={evt.title}
                       fallbackTitle={evt.wing}
                       className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
@@ -193,7 +188,7 @@ export function CommunitySections({
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden border-b border-stone-200 bg-stone-100">
                     <SiteImage
-                      src={BLOG_IMAGES[idx % BLOG_IMAGES.length]}
+                      src={post.imageUrl || BLOG_IMAGES[idx % BLOG_IMAGES.length]}
                       alt={post.title}
                       fallbackTitle={post.category}
                       className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
@@ -307,10 +302,10 @@ export function CommunitySections({
               </div>
 
               <div className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
-                {FAQ_ITEMS.map((faq, idx) => {
+                {faqs.map((faq, idx) => {
                   const isOpen = openFaqIndex === idx;
                   return (
-                    <div key={faq.q}>
+                    <div key={faq.id}>
                       <button
                         type="button"
                         aria-expanded={isOpen}
@@ -318,7 +313,7 @@ export function CommunitySections({
                         className="flex w-full items-center justify-between gap-3 px-4 py-3.5 sm:px-5 sm:py-4 text-left hover:bg-stone-50 transition-colors"
                       >
                         <span className="text-xs sm:text-sm font-semibold text-stone-900">
-                          {faq.q}
+                          {faq.question}
                         </span>
                         <ChevronDown
                           className={`h-4 w-4 shrink-0 text-stone-500 transition-transform ${
@@ -328,7 +323,7 @@ export function CommunitySections({
                       </button>
                       {isOpen && (
                         <div className="px-4 pb-3.5 sm:px-5 sm:pb-4 text-xs sm:text-sm leading-relaxed text-stone-600">
-                          {faq.a}
+                          {faq.answer}
                         </div>
                       )}
                     </div>

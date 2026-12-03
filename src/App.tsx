@@ -22,14 +22,21 @@ import {
   DEFAULT_BLOGS,
   DEFAULT_CIRCULARS,
   DEFAULT_EVENTS,
+  DEFAULT_FAQS,
   DEFAULT_NEWS,
+  DEFAULT_OFFICE_BEARERS,
+  DEFAULT_SITE_SETTINGS,
 } from './data/defaultPortalData';
+import { loadPublicFirestoreData } from './services/portalFirestore';
 import type {
   BlogPost,
   BreakingNewsItem,
+  FaqItem,
+  OfficeBearer,
   OfficialCircular,
   OrganizationEvent,
   PageView,
+  SiteSettings,
 } from './types';
 
 async function fetchJsonArray<T>(url: string): Promise<T[] | null> {
@@ -51,26 +58,47 @@ export default function App() {
   const [circulars, setCirculars] = useState<OfficialCircular[]>(DEFAULT_CIRCULARS);
   const [blogs, setBlogs] = useState<BlogPost[]>(DEFAULT_BLOGS);
   const [events, setEvents] = useState<OrganizationEvent[]>(DEFAULT_EVENTS);
+  const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
+  const [officeBearers, setOfficeBearers] = useState<OfficeBearer[]>(DEFAULT_OFFICE_BEARERS);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
   const [loading, setLoading] = useState(false);
   const [selectedNews, setSelectedNews] = useState<BreakingNewsItem | null>(null);
   const [portalOpen, setPortalOpen] = useState(false);
 
   const loadPublicData = useCallback(async () => {
-    const [liveNews, liveCirculars, liveBlogs, liveEvents] = await Promise.all([
-      fetchJsonArray<BreakingNewsItem>('/api/news'),
-      fetchJsonArray<OfficialCircular>('/api/circulars'),
-      fetchJsonArray<BlogPost>('/api/blogs'),
-      fetchJsonArray<OrganizationEvent>('/api/events'),
-    ]);
-    if (liveNews) setNews(liveNews);
-    if (liveCirculars) setCirculars(liveCirculars);
-    if (liveBlogs) setBlogs(liveBlogs);
-    if (liveEvents) setEvents(liveEvents);
+    // 1. Load live Firestore data (gracefully keeps defaults if collection empty or rules pending)
+    const fsData = await loadPublicFirestoreData();
+    if (fsData.news) setNews(fsData.news);
+    if (fsData.circulars) setCirculars(fsData.circulars);
+    if (fsData.blogs) setBlogs(fsData.blogs);
+    if (fsData.events) setEvents(fsData.events);
+    if (fsData.faqs) setFaqs(fsData.faqs);
+    if (fsData.officeBearers) setOfficeBearers(fsData.officeBearers);
+    if (fsData.siteSettings) setSiteSettings(fsData.siteSettings);
+
+    // 2. Also check Express API when available for collections not yet populated in Firestore
+    if (!fsData.news || !fsData.circulars || !fsData.blogs || !fsData.events) {
+      const [liveNews, liveCirculars, liveBlogs, liveEvents] = await Promise.all([
+        !fsData.news ? fetchJsonArray<BreakingNewsItem>('/api/news') : Promise.resolve(null),
+        !fsData.circulars
+          ? fetchJsonArray<OfficialCircular>('/api/circulars')
+          : Promise.resolve(null),
+        !fsData.blogs ? fetchJsonArray<BlogPost>('/api/blogs') : Promise.resolve(null),
+        !fsData.events
+          ? fetchJsonArray<OrganizationEvent>('/api/events')
+          : Promise.resolve(null),
+      ]);
+      if (liveNews) setNews(liveNews);
+      if (liveCirculars) setCirculars(liveCirculars);
+      if (liveBlogs) setBlogs(liveBlogs);
+      if (liveEvents) setEvents(liveEvents);
+    }
+
     setLoading(false);
   }, []);
 
   useEffect(() => {
-    loadPublicData();
+    void loadPublicData();
   }, [loadPublicData]);
 
   const scrollToSection = (sectionId: string) => {
@@ -102,39 +130,57 @@ export default function App() {
 
       <main className="flex-1 min-w-0">
         {currentPage === 'about' && (
-          <AboutUsPage onNavigatePage={handleNavigatePage} />
+          <AboutUsPage
+            siteSettings={siteSettings}
+            officeBearers={officeBearers}
+            onNavigatePage={handleNavigatePage}
+          />
         )}
         {currentPage === 'privacy' && (
-          <PrivacyPolicyPage onNavigatePage={handleNavigatePage} />
+          <PrivacyPolicyPage
+            siteSettings={siteSettings}
+            onNavigatePage={handleNavigatePage}
+          />
         )}
         {currentPage === 'terms' && (
-          <TermsConditionsPage onNavigatePage={handleNavigatePage} />
+          <TermsConditionsPage
+            siteSettings={siteSettings}
+            onNavigatePage={handleNavigatePage}
+          />
         )}
         {currentPage === 'home' && (
           <>
             <HeroSection
               circularCount={circulars.length}
               newsCount={news.filter((n) => n.active).length}
+              siteSettings={siteSettings}
               onGoToMembership={() => scrollToSection('membership')}
               onGoToCirculars={() => scrollToSection('circulars')}
             />
 
             <CircularsBoard circulars={circulars} loading={loading} />
 
-            <MembershipFormSection />
+            <MembershipFormSection siteSettings={siteSettings} />
 
             <CommunitySections
               blogs={blogs}
               events={events}
+              faqs={faqs}
+              siteSettings={siteSettings}
               onNavigatePage={handleNavigatePage}
             />
 
-            <HeritageAndContact onNavigatePage={handleNavigatePage} />
+            <HeritageAndContact
+              siteSettings={siteSettings}
+              officeBearers={officeBearers}
+              onNavigatePage={handleNavigatePage}
+            />
           </>
         )}
       </main>
 
       <SiteFooter
+        siteSettings={siteSettings}
         onNavigatePage={handleNavigatePage}
         onOpenPortal={() => setPortalOpen(true)}
       />
@@ -151,6 +197,9 @@ export default function App() {
         circulars={circulars}
         blogs={blogs}
         events={events}
+        faqs={faqs}
+        officeBearers={officeBearers}
+        siteSettings={siteSettings}
         onRefreshPublicData={loadPublicData}
       />
     </div>

@@ -12,6 +12,7 @@ export interface BreakingNewsItem {
   urgent: boolean;
   active: boolean;
   publishedAt: string;
+  createdAt?: string;
 }
 
 export interface OfficialCircular {
@@ -36,6 +37,7 @@ export interface BlogPost {
   publishedAt: string;
   excerpt: string;
   content: string;
+  imageUrl?: string;
 }
 
 export interface OrganizationEvent {
@@ -46,6 +48,45 @@ export interface OrganizationEvent {
   location: string;
   wing: OrganizationWing;
   description: string;
+  imageUrl?: string;
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+}
+
+export interface OfficeBearer {
+  id: string;
+  name: string;
+  designation: string;
+  wing: OrganizationWing;
+  phone: string;
+  email?: string;
+  sortOrder: number;
+}
+
+export interface SiteSettings {
+  phoneHelpline: string;
+  whatsappNumber: string;
+  whatsappChannelUrl: string;
+  facebookPageUrl: string;
+  officialEmail: string;
+  domainName: string;
+  imgbbApiKey?: string;
+}
+
+export type AdminRole = 'Chairman' | 'President' | 'General Secretary' | 'Admin';
+
+export interface AdminUser {
+  uid: string;
+  email: string;
+  name: string;
+  role: AdminRole;
+  phone?: string;
+  createdAt?: string;
 }
 
 export type MembershipStatus = 'pending' | 'verified' | 'rejected';

@@ -1,4 +1,5 @@
 import { ArrowRight, FileText, Globe, Phone } from 'lucide-react';
+import type { SiteSettings } from '../types';
 import { ApcaEmblem } from './ApcaEmblem';
 import { RevealBlock } from './ScrollAndCursorFX';
 import { SiteImage } from './SiteImage';
@@ -7,6 +8,7 @@ import { SITE_IMAGES } from '../assets/siteImages';
 interface HeroSectionProps {
   circularCount: number;
   newsCount: number;
+  siteSettings: SiteSettings;
   onGoToMembership: () => void;
   onGoToCirculars: () => void;
 }
@@ -14,6 +16,7 @@ interface HeroSectionProps {
 export function HeroSection({
   circularCount,
   newsCount,
+  siteSettings,
   onGoToMembership,
   onGoToCirculars,
 }: HeroSectionProps) {
@@ -103,7 +106,7 @@ export function HeroSection({
                   APCA Shaheed Saaqi Pakistan &amp; Sindh
                 </p>
                 <p className="font-mono text-[11px] sm:text-xs text-[#0F5132]">
-                  apcashaheedsaaqipakistan.com
+                  {siteSettings.domainName}
                 </p>
               </div>
             </div>
@@ -146,15 +149,18 @@ export function HeroSection({
             <div className="rounded-md border border-stone-200 bg-[#F9FAF8] p-3 sm:p-4 min-w-0">
               <p className="text-[11px] sm:text-xs font-medium text-stone-500">Helpline</p>
               <p className="mt-0.5 font-mono text-xs sm:text-base font-semibold text-[#0F5132] tabular-nums">
-                <a href="tel:03313401806" className="hover:underline inline-flex items-center gap-1">
+                <a
+                  href={`tel:${siteSettings.phoneHelpline.replace(/\s+/g, '')}`}
+                  className="hover:underline inline-flex items-center gap-1"
+                >
                   <Phone className="h-3 w-3 sm:h-3.5 sm:w-3.5 shrink-0" />
-                  <span>0331-3401806</span>
+                  <span>{siteSettings.phoneHelpline}</span>
                 </a>
               </p>
               <p className="mt-0.5 hidden sm:block text-xs text-stone-600 truncate">
                 <span className="inline-flex items-center gap-1">
                   <Globe className="h-3 w-3" />
-                  apcashahedsaqisindh@gmail.com
+                  {siteSettings.officialEmail}
                 </span>
               </p>
             </div>

@@ -26,7 +26,14 @@ export async function compressImageFile(
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
+
+        let currentQuality = quality;
+        let output = canvas.toDataURL('image/jpeg', currentQuality);
+        while (output.length > 380_000 && currentQuality > 0.35) {
+          currentQuality = Math.max(0.35, currentQuality - 0.12);
+          output = canvas.toDataURL('image/jpeg', currentQuality);
+        }
+        resolve(output);
       };
       img.src = dataUrl;
     };

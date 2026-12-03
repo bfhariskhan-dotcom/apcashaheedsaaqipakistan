@@ -1,20 +1,31 @@
-import { ExternalLink, Globe, Lock, Mail, MessageCircle, Phone } from 'lucide-react';
-import type { PageView } from '../types';
+import { ExternalLink, Globe, Lock, Mail, MessageCircle, Phone, Users } from 'lucide-react';
+import type { OfficeBearer, PageView, SiteSettings } from '../types';
 import { ApcaEmblem } from './ApcaEmblem';
 import { RevealBlock } from './ScrollAndCursorFX';
 import { SiteImage } from './SiteImage';
 import { SITE_IMAGES } from '../assets/siteImages';
 
-export const WHATSAPP_CHANNEL_URL =
-  'https://chat.whatsapp.com/LDfLl35kPzR14GxMRI1gnL?s=cl&p=a&iam=2';
-
-export const FACEBOOK_PAGE_URL = 'https://www.facebook.com/share/19pWWy2dXg/';
+function toWhatsAppLink(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return 'https://wa.me/923313401806';
+  const normalized = digits.startsWith('0') ? `92${digits.slice(1)}` : digits;
+  return `https://wa.me/${normalized}`;
+}
 
 interface HeritageAndContactProps {
+  siteSettings: SiteSettings;
+  officeBearers: OfficeBearer[];
   onNavigatePage: (page: PageView, sectionId?: string) => void;
 }
 
-export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) {
+export function HeritageAndContact({
+  siteSettings,
+  officeBearers,
+  onNavigatePage,
+}: HeritageAndContactProps) {
+  const whatsappHref = toWhatsAppLink(siteSettings.whatsappNumber);
+  const telHref = `tel:${siteSettings.phoneHelpline.replace(/\s+/g, '')}`;
+
   return (
     <>
       {/* 30+ Years Heritage Section */}
@@ -58,7 +69,10 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
               </div>
             </RevealBlock>
 
-            <RevealBlock delay={0.05} className="lg:col-span-7 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2 min-w-0">
+            <RevealBlock
+              delay={0.05}
+              className="lg:col-span-7 grid grid-cols-1 gap-3.5 sm:gap-4 sm:grid-cols-2 min-w-0"
+            >
               <div className="rounded-lg border border-stone-200 bg-white p-4 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                 <p className="font-mono text-[11px] sm:text-xs font-semibold text-[#0F5132]">
                   01. Service Rights
@@ -115,11 +129,57 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
         </div>
       </section>
 
-      {/* Contact & Official Channels */}
+      {/* Central & Provincial Leadership + Contact & Official Channels */}
       <section id="contact" className="no-print border-b border-stone-200 bg-white">
-        <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
-          <RevealBlock>
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-8">
+        <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14 space-y-10">
+          {/* Leadership Directory */}
+          {officeBearers.length > 0 && (
+            <RevealBlock>
+              <div className="space-y-4">
+                <div className="space-y-1">
+                  <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#0F5132] uppercase flex items-center gap-1.5">
+                    <Users className="h-3.5 w-3.5" />
+                    <span>Central &amp; Provincial Leadership</span>
+                  </p>
+                  <h2
+                    className="font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"
+                    style={{ textWrap: 'balance' }}
+                  >
+                    Pakistan &amp; Sindh Office Bearers
+                  </h2>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {officeBearers.map((leader) => (
+                    <div
+                      key={leader.id}
+                      className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 flex flex-col justify-between gap-2.5"
+                    >
+                      <div>
+                        <p className="text-[11px] font-semibold text-[#0F5132]">{leader.wing}</p>
+                        <h3 className="mt-0.5 font-display text-base font-bold text-stone-900">
+                          {leader.name}
+                        </h3>
+                        <p className="text-xs font-medium text-stone-600">{leader.designation}</p>
+                      </div>
+                      <a
+                        href={toWhatsAppLink(leader.phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 border-t border-stone-200 pt-2 font-mono text-xs font-semibold text-stone-800 hover:text-[#0F5132] tabular-nums"
+                      >
+                        <Phone className="h-3.5 w-3.5 text-[#0F5132] shrink-0" />
+                        <span>{leader.phone}</span>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </RevealBlock>
+          )}
+
+          <RevealBlock delay={0.04}>
+            <div className="grid grid-cols-1 gap-6 border-t border-stone-200 pt-8 lg:grid-cols-12 lg:items-center lg:gap-8">
               <div className="lg:col-span-4 space-y-2 min-w-0">
                 <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#0F5132] uppercase">
                   Secretariat Directory
@@ -138,20 +198,20 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
 
               <div className="lg:col-span-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                 <a
-                  href="tel:03313401806"
+                  href={telHref}
                   className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
                 >
                   <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium text-stone-500">Phone Helpline</p>
                     <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-stone-900 tabular-nums">
-                      03313401806
+                      {siteSettings.phoneHelpline}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href="https://wa.me/923313401806"
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
@@ -160,13 +220,13 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium text-stone-500">WhatsApp Number</p>
                     <p className="mt-0.5 font-mono text-xs sm:text-sm font-bold text-stone-900 tabular-nums">
-                      +92 331 3401806
+                      {siteSettings.whatsappNumber}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={WHATSAPP_CHANNEL_URL}
+                  href={siteSettings.whatsappChannelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
@@ -181,20 +241,20 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
                 </a>
 
                 <a
-                  href="mailto:apcashahedsaqisindh@gmail.com"
+                  href={`mailto:${siteSettings.officialEmail}`}
                   className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors sm:col-span-2 lg:col-span-2 min-w-0"
                 >
                   <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-medium text-stone-500">Official Email</p>
                     <p className="mt-0.5 truncate text-xs sm:text-sm font-semibold text-stone-900">
-                      apcashahedsaqisindh@gmail.com
+                      {siteSettings.officialEmail}
                     </p>
                   </div>
                 </a>
 
                 <a
-                  href={FACEBOOK_PAGE_URL}
+                  href={siteSettings.facebookPageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
@@ -217,11 +277,15 @@ export function HeritageAndContact({ onNavigatePage }: HeritageAndContactProps) 
 }
 
 interface SiteFooterProps {
+  siteSettings: SiteSettings;
   onNavigatePage: (page: PageView, sectionId?: string) => void;
   onOpenPortal: () => void;
 }
 
-export function SiteFooter({ onNavigatePage, onOpenPortal }: SiteFooterProps) {
+export function SiteFooter({ siteSettings, onNavigatePage, onOpenPortal }: SiteFooterProps) {
+  const whatsappHref = toWhatsAppLink(siteSettings.whatsappNumber);
+  const telHref = `tel:${siteSettings.phoneHelpline.replace(/\s+/g, '')}`;
+
   return (
     <>
       {/* Clean Light-Theme A-to-Z Institutional Footer */}
@@ -248,7 +312,7 @@ export function SiteFooter({ onNavigatePage, onOpenPortal }: SiteFooterProps) {
               </p>
               <p className="inline-flex items-center gap-1.5 font-mono text-xs text-[#0F5132]">
                 <Globe className="h-3.5 w-3.5 shrink-0" />
-                <span>apcashaheedsaaqipakistan.com</span>
+                <span>{siteSettings.domainName}</span>
               </p>
             </div>
 
@@ -369,27 +433,27 @@ export function SiteFooter({ onNavigatePage, onOpenPortal }: SiteFooterProps) {
               <ul className="space-y-2 text-xs">
                 <li>
                   <a
-                    href="tel:03313401806"
+                    href={telHref}
                     className="inline-flex items-center gap-2 font-mono text-stone-800 hover:text-[#0F5132]"
                   >
                     <Phone className="h-3.5 w-3.5 text-[#0F5132]" />
-                    <span>03313401806</span>
+                    <span>{siteSettings.phoneHelpline}</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href="https://wa.me/923313401806"
+                    href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 font-mono text-stone-800 hover:text-[#0F5132]"
                   >
                     <MessageCircle className="h-3.5 w-3.5 text-[#0F5132]" />
-                    <span>+92 331 3401806</span>
+                    <span>{siteSettings.whatsappNumber}</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href={WHATSAPP_CHANNEL_URL}
+                    href={siteSettings.whatsappChannelUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-stone-800 hover:text-[#0F5132]"
@@ -400,16 +464,16 @@ export function SiteFooter({ onNavigatePage, onOpenPortal }: SiteFooterProps) {
                 </li>
                 <li>
                   <a
-                    href="mailto:apcashahedsaqisindh@gmail.com"
+                    href={`mailto:${siteSettings.officialEmail}`}
                     className="inline-flex items-center gap-2 text-stone-800 hover:text-[#0F5132] break-all"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#0F5132] shrink-0" />
-                    <span>apcashahedsaqisindh@gmail.com</span>
+                    <span>{siteSettings.officialEmail}</span>
                   </a>
                 </li>
                 <li>
                   <a
-                    href={FACEBOOK_PAGE_URL}
+                    href={siteSettings.facebookPageUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 text-stone-800 hover:text-[#0F5132]"
@@ -458,18 +522,13 @@ export function SiteFooter({ onNavigatePage, onOpenPortal }: SiteFooterProps) {
 
       {/* Fixed Icon-Only Floating WhatsApp Button (No Text, No Number) */}
       <a
-        href="https://wa.me/923313401806"
+        href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         aria-label="WhatsApp"
         className="no-print fixed bottom-5 right-5 z-40 inline-flex h-13 w-13 items-center justify-center rounded-full bg-[#16A34A] text-white shadow-lg ring-2 ring-white hover:bg-[#15803D] transition-transform duration-200 hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16A34A]"
       >
-        <svg
-          viewBox="0 0 32 32"
-          fill="currentColor"
-          className="h-7 w-7"
-          aria-hidden="true"
-        >
+        <svg viewBox="0 0 32 32" fill="currentColor" className="h-7 w-7" aria-hidden="true">
           <path d="M16.004 3.2c-7.07 0-12.8 5.73-12.8 12.8 0 2.256.59 4.458 1.71 6.4L3.2 28.8l6.56-1.72A12.74 12.74 0 0 0 16.004 28.8c7.07 0 12.8-5.73 12.8-12.8s-5.73-12.8-12.8-12.8zm0 23.43a10.6 10.6 0 0 1-5.405-1.48l-.388-.23-3.892 1.02 1.038-3.794-.252-.4a10.61 10.61 0 0 1-1.624-5.646c0-5.862 4.769-10.63 10.63-10.63 5.862 0 10.63 4.768 10.63 10.63 0 5.862-4.768 10.63-10.63 10.63zm5.83-7.96c-.32-.16-1.89-.933-2.183-1.04-.293-.107-.506-.16-.72.16-.213.32-.826 1.04-1.013 1.253-.186.213-.373.24-.693.08-.32-.16-1.35-.498-2.573-1.588-.95-.847-1.592-1.894-1.778-2.214-.186-.32-.02-.493.14-.652.144-.143.32-.373.48-.56.16-.186.213-.32.32-.533.107-.213.053-.4-.027-.56-.08-.16-.72-1.733-.986-2.373-.26-.624-.524-.54-.72-.55l-.613-.01c-.213 0-.56.08-.853.4-.293.32-1.12 1.093-1.12 2.666 0 1.573 1.146 3.093 1.306 3.306.16.213 2.256 3.445 5.466 4.83.764.33 1.36.526 1.824.674.766.244 1.464.21 2.015.127.615-.092 1.89-.773 2.156-1.52.266-.746.266-1.386.186-1.52-.08-.133-.293-.213-.613-.373z" />
         </svg>
       </a>

@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import type { PageView } from '../types';
+import type { OfficeBearer, PageView, SiteSettings } from '../types';
 import { ApcaEmblem } from './ApcaEmblem';
 import { SiteImage } from './SiteImage';
 import { SITE_IMAGES } from '../assets/siteImages';
@@ -24,10 +24,16 @@ function PageBackBar({ onBackHome }: PageBackBarProps) {
 }
 
 interface StaticPageProps {
+  siteSettings: SiteSettings;
+  officeBearers?: OfficeBearer[];
   onNavigatePage: (page: PageView, sectionId?: string) => void;
 }
 
-export function AboutUsPage({ onNavigatePage }: StaticPageProps) {
+export function AboutUsPage({
+  siteSettings,
+  officeBearers = [],
+  onNavigatePage,
+}: StaticPageProps) {
   return (
     <article className="bg-white border-b border-stone-200">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
@@ -99,27 +105,51 @@ export function AboutUsPage({ onNavigatePage }: StaticPageProps) {
             </li>
           </ul>
 
+          {officeBearers.length > 0 && (
+            <>
+              <h2 className="pt-4 font-display text-2xl font-bold text-stone-900">
+                Central &amp; Provincial Leadership
+              </h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {officeBearers.map((leader) => (
+                  <div
+                    key={leader.id}
+                    className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 text-sm"
+                  >
+                    <p className="text-xs font-semibold text-[#0F5132]">{leader.wing}</p>
+                    <p className="mt-0.5 font-display font-bold text-stone-900">{leader.name}</p>
+                    <p className="text-xs text-stone-600">{leader.designation}</p>
+                    <p className="mt-1 font-mono text-xs text-stone-800">{leader.phone}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
           <h2 className="pt-4 font-display text-2xl font-bold text-stone-900">
             Secretariat Contact Information
           </h2>
           <div className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-5 text-sm space-y-1.5">
             <p>
               <strong>Official Domain:</strong>{' '}
-              <span className="font-mono">apcashaheedsaaqipakistan.com</span>
+              <span className="font-mono">{siteSettings.domainName}</span>
             </p>
             <p>
               <strong>Official Email:</strong>{' '}
               <a
-                href="mailto:apcashahedsaqisindh@gmail.com"
+                href={`mailto:${siteSettings.officialEmail}`}
                 className="text-[#0F5132] hover:underline"
               >
-                apcashahedsaqisindh@gmail.com
+                {siteSettings.officialEmail}
               </a>
             </p>
             <p>
               <strong>Phone / WhatsApp Helpline:</strong>{' '}
-              <a href="tel:03313401806" className="font-mono text-[#0F5132] hover:underline">
-                03313401806
+              <a
+                href={`tel:${siteSettings.phoneHelpline.replace(/\s+/g, '')}`}
+                className="font-mono text-[#0F5132] hover:underline"
+              >
+                {siteSettings.phoneHelpline}
               </a>
             </p>
           </div>
@@ -146,7 +176,7 @@ export function AboutUsPage({ onNavigatePage }: StaticPageProps) {
   );
 }
 
-export function PrivacyPolicyPage({ onNavigatePage }: StaticPageProps) {
+export function PrivacyPolicyPage({ siteSettings, onNavigatePage }: StaticPageProps) {
   return (
     <article className="bg-white border-b border-stone-200">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
@@ -160,7 +190,7 @@ export function PrivacyPolicyPage({ onNavigatePage }: StaticPageProps) {
             Privacy Policy
           </h1>
           <p className="font-mono text-xs text-stone-500">
-            Effective Date: December 2026 · apcashaheedsaaqipakistan.com
+            Effective Date: December 2026 · {siteSettings.domainName}
           </p>
         </div>
 
@@ -211,12 +241,12 @@ export function PrivacyPolicyPage({ onNavigatePage }: StaticPageProps) {
               Members may request corrections or removal of their registration records by contacting
               the Provincial Secretariat at{' '}
               <a
-                href="mailto:apcashahedsaqisindh@gmail.com"
+                href={`mailto:${siteSettings.officialEmail}`}
                 className="text-[#0F5132] hover:underline"
               >
-                apcashahedsaqisindh@gmail.com
+                {siteSettings.officialEmail}
               </a>{' '}
-              or via WhatsApp at <span className="font-mono">03313401806</span>.
+              or via WhatsApp at <span className="font-mono">{siteSettings.phoneHelpline}</span>.
             </p>
           </section>
         </div>
@@ -225,7 +255,7 @@ export function PrivacyPolicyPage({ onNavigatePage }: StaticPageProps) {
   );
 }
 
-export function TermsConditionsPage({ onNavigatePage }: StaticPageProps) {
+export function TermsConditionsPage({ siteSettings, onNavigatePage }: StaticPageProps) {
   return (
     <article className="bg-white border-b border-stone-200">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
@@ -239,7 +269,7 @@ export function TermsConditionsPage({ onNavigatePage }: StaticPageProps) {
             Terms &amp; Conditions
           </h1>
           <p className="font-mono text-xs text-stone-500">
-            APCA Shaheed Saaqi Pakistan &amp; Sindh · apcashaheedsaaqipakistan.com
+            APCA Shaheed Saaqi Pakistan &amp; Sindh · {siteSettings.domainName}
           </p>
         </div>
 
@@ -297,12 +327,12 @@ export function TermsConditionsPage({ onNavigatePage }: StaticPageProps) {
               For official inquiries regarding membership terms or circular verification, please
               email{' '}
               <a
-                href="mailto:apcashahedsaqisindh@gmail.com"
+                href={`mailto:${siteSettings.officialEmail}`}
                 className="text-[#0F5132] hover:underline"
               >
-                apcashahedsaqisindh@gmail.com
+                {siteSettings.officialEmail}
               </a>{' '}
-              or contact <span className="font-mono">03313401806</span>.
+              or contact <span className="font-mono">{siteSettings.phoneHelpline}</span>.
             </p>
           </section>
         </div>

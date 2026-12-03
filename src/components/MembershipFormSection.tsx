@@ -7,9 +7,10 @@ import {
   Printer,
   Upload,
 } from 'lucide-react';
-import type { MembershipApplication, MembershipPayload } from '../types';
-import { compressImageFile, formatCnic } from '../utils/imageCompress';
-import { WHATSAPP_CHANNEL_URL } from './HeritageAndContact';
+import type { MembershipApplication, MembershipPayload, SiteSettings } from '../types';
+import { formatCnic } from '../utils/imageCompress';
+import { uploadImageAsset } from '../utils/imgbbUpload';
+import { submitMembershipToFirestore } from '../services/portalFirestore';
 import { PrintableMembershipSheet } from './PrintableMembershipSheet';
 import { RevealBlock } from './ScrollAndCursorFX';
 
@@ -75,8 +76,16 @@ const INITIAL_FORM: MembershipPayload = {
   photoDataUrl: undefined,
 };
 
+function toWhatsAppDigits(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return '923313401806';
+  if (digits.startsWith('0')) return `92${digits.slice(1)}`;
+  return digits;
+}
+
 function buildWhatsAppMembershipUrl(
   data: MembershipPayload,
+  whatsappNumber: string,
   applicationRef?: string
 ): string {
   const lines = [
@@ -96,20 +105,33 @@ function buildWhatsAppMembershipUrl(
     `09. Mobile / WhatsApp: ${data.mobileWhatsApp || '-'}`,
     `10. Email: ${data.email || '-'}`,
     `11. Blood Group: ${data.bloodGroup || '-'}`,
+    data.photoDataUrl && data.photoDataUrl.startsWith('https://')
+      ? `Photo Link: ${data.photoDataUrl}`
+      : '',
+    data.cnicCopyDataUrl && data.cnicCopyDataUrl.startsWith('https://')
+      ? `CNIC Copy Link: ${data.cnicCopyDataUrl}`
+      : '',
     `Signature: ${data.signatureName || '-'}`,
   ].filter(Boolean);
 
-  return `https://wa.me/923313401806?text=${encodeURIComponent(lines.join('\n'))}`;
+  return `https://wa.me/${toWhatsAppDigits(whatsappNumber)}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
 interface MembershipFormSectionProps {
+  siteSettings: SiteSettings;
   onSubmitted?: (record: MembershipApplication) => void;
 }
 
-export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProps) {
+export function MembershipFormSection({
+  siteSettings,
+  onSubmitted,
+}: MembershipFormSectionProps) {
   const [form, setForm] = useState<MembershipPayload>(INITIAL_FORM);
   const [viewMode, setViewMode] = useState<'form' | 'preview'>('form');
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingField, setUploadingField] = useState<
+    'cnicCopyDataUrl' | 'photoDataUrl' | null
+  >(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedRecord, setSubmittedRecord] = useState<MembershipApplication | null>(null);
 
@@ -131,13 +153,20 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingField(field);
     try {
       const maxW = field === 'photoDataUrl' ? 600 : 1200;
-      const compressed = await compressImageFile(file, maxW, 0.82);
-      updateField(field, compressed);
+      const result = await uploadImageAsset(file, {
+        maxWidth: maxW,
+        quality: 0.84,
+        imgbbApiKey: siteSettings.imgbbApiKey,
+      });
+      updateField(field, result.url);
       setErrorMsg(null);
     } catch {
       setErrorMsg('Could not read the selected image. Please choose JPG or PNG.');
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -156,43 +185,55 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/memberships', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const contentType = res.headers.get('content-type') || '';
-      if (contentType.includes('application/json')) {
-        const data = await res.json();
-        if (!res.ok) {
-          setErrorMsg(data.error || 'Please check all required fields and try again.');
+      try {
+        // 1. Primary cloud submission -> Firebase Firestore
+        const firestoreRecord = await submitMembershipToFirestore(form);
+        setSubmittedRecord(firestoreRecord);
+        onSubmitted?.(firestoreRecord);
+        return;
+      } catch {
+        // Fall through to Node backend or browser fallback if Firestore rules aren't published yet
+      }
+
+      try {
+        const res = await fetch('/api/memberships', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(form),
+        });
+        const contentType = res.headers.get('content-type') || '';
+        if (contentType.includes('application/json')) {
+          const data = await res.json();
+          if (!res.ok) {
+            setErrorMsg(data.error || 'Please check all required fields and try again.');
+            return;
+          }
+          setSubmittedRecord(data as MembershipApplication);
+          onSubmitted?.(data as MembershipApplication);
           return;
         }
-        setSubmittedRecord(data as MembershipApplication);
-        onSubmitted?.(data as MembershipApplication);
-        return;
-      }
-      throw new Error('STATIC_HOST');
-    } catch {
-      // Static-hosting fallback (e.g., Hostinger dist/ deployment without Node API)
-      try {
-        const storageKey = 'apca_local_memberships';
-        const existingRaw = localStorage.getItem(storageKey);
-        const existing: MembershipApplication[] = existingRaw ? JSON.parse(existingRaw) : [];
-        const seq = String(existing.length + 1).padStart(4, '0');
-        const localRecord: MembershipApplication = {
-          ...form,
-          id: `mem-local-${Date.now()}`,
-          applicationRef: `APCA-2026-${seq}`,
-          membershipNo: '',
-          status: 'pending',
-          submittedAt: new Date().toISOString(),
-        };
-        localStorage.setItem(storageKey, JSON.stringify([localRecord, ...existing]));
-        setSubmittedRecord(localRecord);
-        onSubmitted?.(localRecord);
+        throw new Error('STATIC_HOST');
       } catch {
-        setErrorMsg('Could not save membership form locally. You can still send it on WhatsApp.');
+        // Static-hosting fallback
+        try {
+          const storageKey = 'apca_local_memberships';
+          const existingRaw = localStorage.getItem(storageKey);
+          const existing: MembershipApplication[] = existingRaw ? JSON.parse(existingRaw) : [];
+          const seq = String(existing.length + 1).padStart(4, '0');
+          const localRecord: MembershipApplication = {
+            ...form,
+            id: `mem-local-${Date.now()}`,
+            applicationRef: `APCA-${new Date().getFullYear()}-${seq}`,
+            membershipNo: '',
+            status: 'pending',
+            submittedAt: new Date().toISOString(),
+          };
+          localStorage.setItem(storageKey, JSON.stringify([localRecord, ...existing]));
+          setSubmittedRecord(localRecord);
+          onSubmitted?.(localRecord);
+        } catch {
+          setErrorMsg('Could not save membership form. You can still send it on WhatsApp.');
+        }
       }
     } finally {
       setSubmitting(false);
@@ -209,6 +250,7 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
   if (submittedRecord) {
     const whatsappSubmitUrl = buildWhatsAppMembershipUrl(
       submittedRecord,
+      siteSettings.whatsappNumber,
       submittedRecord.applicationRef
     );
     return (
@@ -250,7 +292,7 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
                   <span>Print</span>
                 </button>
                 <a
-                  href={WHATSAPP_CHANNEL_URL}
+                  href={siteSettings.whatsappChannelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3.5 py-2 text-xs sm:text-sm font-semibold text-[#0F5132] hover:bg-stone-50"
@@ -278,7 +320,7 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
     );
   }
 
-  const directWhatsAppUrl = buildWhatsAppMembershipUrl(form);
+  const directWhatsAppUrl = buildWhatsAppMembershipUrl(form, siteSettings.whatsappNumber);
 
   return (
     <section id="membership" className="border-b border-stone-200 bg-white">
@@ -662,10 +704,17 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
                 </p>
                 <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50">
                   <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
-                  <span>{form.cnicCopyDataUrl ? 'Change CNIC Copy' : 'Upload CNIC'}</span>
+                  <span>
+                    {uploadingField === 'cnicCopyDataUrl'
+                      ? 'Uploading...'
+                      : form.cnicCopyDataUrl
+                        ? 'Change CNIC Copy'
+                        : 'Upload CNIC'}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={uploadingField !== null}
                     onChange={(e) => handleImageUpload(e, 'cnicCopyDataUrl')}
                     className="sr-only"
                   />
@@ -691,10 +740,17 @@ export function MembershipFormSection({ onSubmitted }: MembershipFormSectionProp
                 </p>
                 <label className="mt-2.5 inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3.5 py-2 text-xs font-semibold text-stone-800 hover:bg-stone-50">
                   <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
-                  <span>{form.photoDataUrl ? 'Change Photo' : 'Upload Photo'}</span>
+                  <span>
+                    {uploadingField === 'photoDataUrl'
+                      ? 'Uploading...'
+                      : form.photoDataUrl
+                        ? 'Change Photo'
+                        : 'Upload Photo'}
+                  </span>
                   <input
                     type="file"
                     accept="image/*"
+                    disabled={uploadingField !== null}
                     onChange={(e) => handleImageUpload(e, 'photoDataUrl')}
                     className="sr-only"
                   />

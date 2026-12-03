@@ -53,6 +53,7 @@ interface BlogRecord {
   publishedAt: string;
   excerpt: string;
   content: string;
+  imageUrl?: string;
 }
 
 interface EventRecord {
@@ -63,6 +64,7 @@ interface EventRecord {
   location: string;
   wing: 'Pakistan Central' | 'Sindh Provincial';
   description: string;
+  imageUrl?: string;
 }
 
 interface MembershipRecord {
@@ -352,7 +354,9 @@ function cleanStr(val: unknown, maxLen = 400): string {
 function cleanDataUrl(val: unknown, maxLen = 3_000_000): string | undefined {
   if (typeof val !== 'string') return undefined;
   const trimmed = val.trim();
-  if (!trimmed.startsWith('data:image/')) return undefined;
+  const isImageData = trimmed.startsWith('data:image/');
+  const isSafeHttps = trimmed.startsWith('https://');
+  if (!isImageData && !isSafeHttps) return undefined;
   if (trimmed.length > maxLen) return undefined;
   return trimmed;
 }
@@ -363,6 +367,45 @@ async function startServer(): Promise<void> {
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true, organization: 'APCA Shaheed Saaqi Pakistan' });
+  });
+
+  // ImgBB Server Proxy (keeps IMGBB_API_KEY on server via process.env)
+  app.post('/api/upload-image', async (req, res) => {
+    const apiKey = process.env.IMGBB_API_KEY?.trim();
+    if (!apiKey) {
+      res.status(503).json({ error: 'ImgBB server key not configured.' });
+      return;
+    }
+    const imageBase64 = cleanStr(req.body?.imageBase64, 10_000_000);
+    const name = cleanStr(req.body?.name, 100) || 'apca-upload';
+    if (!imageBase64) {
+      res.status(400).json({ error: 'Image data is required.' });
+      return;
+    }
+    try {
+      const form = new URLSearchParams();
+      form.append('key', apiKey);
+      form.append('image', imageBase64);
+      form.append('name', name);
+
+      const upstream = await fetch('https://api.imgbb.com/1/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: form.toString(),
+      });
+      const json = (await upstream.json()) as {
+        success?: boolean;
+        data?: { display_url?: string; url?: string };
+      };
+      const hostedUrl = json?.data?.display_url || json?.data?.url;
+      if (!upstream.ok || !json?.success || !hostedUrl) {
+        res.status(502).json({ error: 'ImgBB upload failed.' });
+        return;
+      }
+      res.json({ url: hostedUrl });
+    } catch {
+      res.status(502).json({ error: 'Failed to connect to ImgBB.' });
+    }
   });
 
   // Admin Auth (Email + Password)
@@ -545,6 +588,7 @@ async function startServer(): Promise<void> {
     const excerpt = cleanStr(req.body?.excerpt, 360);
     const content = cleanStr(req.body?.content, 8000);
     const publishedAt = cleanStr(req.body?.publishedAt, 20) || new Date().toISOString().slice(0, 10);
+    const imageUrl = cleanDataUrl(req.body?.imageUrl, 3_000_000);
 
     if (!title || !content) {
       res.status(400).json({ error: 'Blog title and content are required.' });
@@ -560,6 +604,7 @@ async function startServer(): Promise<void> {
       publishedAt,
       excerpt: excerpt || content.slice(0, 160),
       content,
+      ...(imageUrl ? { imageUrl } : {}),
     };
     store.blogs.unshift(record);
     saveStore(store);
@@ -592,6 +637,7 @@ async function startServer(): Promise<void> {
     const wing =
       req.body?.wing === 'Sindh Provincial' ? 'Sindh Provincial' : 'Pakistan Central';
     const description = cleanStr(req.body?.description, 1000);
+    const imageUrl = cleanDataUrl(req.body?.imageUrl, 3_000_000);
 
     if (!title || !location) {
       res.status(400).json({ error: 'Event title and location are required.' });
@@ -607,6 +653,7 @@ async function startServer(): Promise<void> {
       location,
       wing,
       description: description || title,
+      ...(imageUrl ? { imageUrl } : {}),
     };
     store.events.unshift(record);
     saveStore(store);

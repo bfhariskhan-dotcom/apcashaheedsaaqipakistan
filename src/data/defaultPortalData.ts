@@ -1,9 +1,92 @@
 import type {
   BlogPost,
   BreakingNewsItem,
+  FaqItem,
+  OfficeBearer,
   OfficialCircular,
   OrganizationEvent,
+  SiteSettings,
 } from '../types';
+
+export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  phoneHelpline: '03313401806',
+  whatsappNumber: '+92 331 3401806',
+  whatsappChannelUrl: 'https://chat.whatsapp.com/LDfLl35kPzR14GxMRI1gnL?s=cl&p=a&iam=2',
+  facebookPageUrl: 'https://www.facebook.com/share/19pWWy2dXg/',
+  officialEmail: 'apcashahedsaqisindh@gmail.com',
+  domainName: 'www.apcashaheedsaaqipakistan.com',
+  imgbbApiKey: '',
+};
+
+export const DEFAULT_OFFICE_BEARERS: OfficeBearer[] = [
+  {
+    id: 'ob-001',
+    name: 'Sajjad Saraiki',
+    designation: 'Central Chairman (Pakistan)',
+    wing: 'Pakistan Central',
+    phone: '+92 300 9383068',
+    email: 'chairman@apcashaheedsaaqipakistan.com',
+    sortOrder: 1,
+  },
+  {
+    id: 'ob-002',
+    name: 'Shakeel Hasham Khail',
+    designation: 'Central President / Sadr (Pakistan)',
+    wing: 'Pakistan Central',
+    phone: '+92 321 9011990',
+    email: 'president@apcashaheedsaaqipakistan.com',
+    sortOrder: 2,
+  },
+  {
+    id: 'ob-003',
+    name: 'Shahbaz',
+    designation: 'Central General Secretary (Pakistan)',
+    wing: 'Pakistan Central',
+    phone: '+92 300 9668290',
+    email: 'secretary@apcashaheedsaaqipakistan.com',
+    sortOrder: 3,
+  },
+  {
+    id: 'ob-004',
+    name: 'Provincial Chairman (Sindh)',
+    designation: 'Chairman Sindh Province',
+    wing: 'Sindh Provincial',
+    phone: '0331 3401806',
+    email: 'apcashahedsaqisindh@gmail.com',
+    sortOrder: 4,
+  },
+];
+
+export const DEFAULT_FAQS: FaqItem[] = [
+  {
+    id: 'faq-001',
+    question: 'How do I complete the Membership Form online?',
+    answer:
+      'Enter your CNIC, District, Province, and columns 01–11 in the Membership Form section, accept the declaration, and click Save on Website or Send on WhatsApp.',
+    sortOrder: 1,
+  },
+  {
+    id: 'faq-002',
+    question: 'Who can join APCA Shaheed Saaqi?',
+    answer:
+      'Serving government clerical and ministerial staff (Junior Clerks, Senior Clerks, Assistants, and allied cadres) across Sindh and Pakistan are eligible.',
+    sortOrder: 2,
+  },
+  {
+    id: 'faq-003',
+    question: 'How do I get my Membership Number?',
+    answer:
+      'After submission you receive an Application Ref (e.g. APCA-2026-0001). Admin verifies your CNIC and issues your 6-digit Membership Number.',
+    sortOrder: 3,
+  },
+  {
+    id: 'faq-004',
+    question: 'How can I contact the Secretariat?',
+    answer:
+      'Use the WhatsApp button, call 03313401806, join our WhatsApp Channel, or email apcashahedsaqisindh@gmail.com.',
+    sortOrder: 4,
+  },
+];
 
 export const DEFAULT_NEWS: BreakingNewsItem[] = [
   {
@@ -47,7 +130,7 @@ export const DEFAULT_CIRCULARS: OfficialCircular[] = [
     issueDate: '2026-12-01',
     issuedBy: 'Provincial Secretariat, APCA Shaheed Saaqi Sindh',
     subject: 'Digital Membership Drive & Issuance of Verified Association Cards (2026–2027)',
-    body: `In continuation of the Central Executive Council resolution, all District Units of All Pakistan Clerks Association (APCA) Shaheed Saaqi Sindh are hereby informed that the digital membership registration portal is now active at apcashaheedsaaqipakistan.com.
+    body: `In continuation of the Central Executive Council resolution, all District Units of All Pakistan Clerks Association (APCA) Shaheed Saaqi Sindh are hereby informed that the digital membership registration portal is now active at www.apcashaheedsaaqipakistan.com.
 
 All willing clerical personnel serving in Provincial and Federal departments are advised to:
 1. Complete the official Membership Form online using accurate CNIC (13 digits), Date of Appointment, and Posting Address.
@@ -138,7 +221,7 @@ Members needing assistance with service documentation may reach our Provincial H
       'Transitioning from manual paper registers to verifiable digital forms makes district coordination and welfare support faster.',
     content: `With thousands of clerical colleagues serving across education, health, revenue, irrigation, and local government offices, maintaining an accurate membership directory is essential.
 
-Our official online portal at apcashaheedsaaqipakistan.com brings the exact 11-column APCA Shaheed Saaqi Membership Form online while preserving the printable paper format used by District Presidents and Secretaries General.
+Our official online portal at www.apcashaheedsaaqipakistan.com brings the exact 11-column APCA Shaheed Saaqi Membership Form online while preserving the printable paper format used by District Presidents and Secretaries General.
 
 Once submitted, applications are assigned a unique tracking reference and reviewed by the Secretariat for issuance of an official 6-digit Membership Number.`,
   },
