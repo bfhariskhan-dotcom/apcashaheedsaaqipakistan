@@ -24,9 +24,10 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Admin access: either listed in /admins/{uid} OR verified official Secretariat email
+    // Admin access: authorized UID, listed in /admins/{uid}, OR verified official Secretariat email
     function isAdmin() {
       return isSignedIn() && (
+        request.auth.uid in ['sbIYUcw8kZXCy3R9fb6cqa5ctkz2'] ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
         (
           request.auth.token.email in [

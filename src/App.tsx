@@ -19,11 +19,7 @@ import {
   TermsConditionsPage,
 } from './components/StaticPages';
 import {
-  DEFAULT_BLOGS,
-  DEFAULT_CIRCULARS,
-  DEFAULT_EVENTS,
   DEFAULT_FAQS,
-  DEFAULT_NEWS,
   DEFAULT_OFFICE_BEARERS,
   DEFAULT_SITE_SETTINGS,
 } from './data/defaultPortalData';
@@ -54,29 +50,30 @@ async function fetchJsonArray<T>(url: string): Promise<T[] | null> {
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageView>('home');
-  const [news, setNews] = useState<BreakingNewsItem[]>(DEFAULT_NEWS);
-  const [circulars, setCirculars] = useState<OfficialCircular[]>(DEFAULT_CIRCULARS);
-  const [blogs, setBlogs] = useState<BlogPost[]>(DEFAULT_BLOGS);
-  const [events, setEvents] = useState<OrganizationEvent[]>(DEFAULT_EVENTS);
+  const [news, setNews] = useState<BreakingNewsItem[]>([]);
+  const [circulars, setCirculars] = useState<OfficialCircular[]>([]);
+  const [blogs, setBlogs] = useState<BlogPost[]>([]);
+  const [events, setEvents] = useState<OrganizationEvent[]>([]);
   const [faqs, setFaqs] = useState<FaqItem[]>(DEFAULT_FAQS);
   const [officeBearers, setOfficeBearers] = useState<OfficeBearer[]>(DEFAULT_OFFICE_BEARERS);
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [selectedNews, setSelectedNews] = useState<BreakingNewsItem | null>(null);
   const [portalOpen, setPortalOpen] = useState(false);
 
   const loadPublicData = useCallback(async () => {
-    // 1. Load live Firestore data (gracefully keeps defaults if collection empty or rules pending)
     const fsData = await loadPublicFirestoreData();
     if (fsData.news) setNews(fsData.news);
     if (fsData.circulars) setCirculars(fsData.circulars);
     if (fsData.blogs) setBlogs(fsData.blogs);
     if (fsData.events) setEvents(fsData.events);
-    if (fsData.faqs) setFaqs(fsData.faqs);
-    if (fsData.officeBearers) setOfficeBearers(fsData.officeBearers);
+    if (fsData.faqs && fsData.faqs.length > 0) setFaqs(fsData.faqs);
+    if (fsData.officeBearers && fsData.officeBearers.length > 0) {
+      setOfficeBearers(fsData.officeBearers);
+    }
     if (fsData.siteSettings) setSiteSettings(fsData.siteSettings);
 
-    // 2. Also check Express API when available for collections not yet populated in Firestore
+    // Check Express API only if Firestore read failed (e.g. offline local Node mode)
     if (!fsData.news || !fsData.circulars || !fsData.blogs || !fsData.events) {
       const [liveNews, liveCirculars, liveBlogs, liveEvents] = await Promise.all([
         !fsData.news ? fetchJsonArray<BreakingNewsItem>('/api/news') : Promise.resolve(null),
@@ -197,7 +194,6 @@ export default function App() {
         circulars={circulars}
         blogs={blogs}
         events={events}
-        faqs={faqs}
         officeBearers={officeBearers}
         siteSettings={siteSettings}
         onRefreshPublicData={loadPublicData}

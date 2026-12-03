@@ -110,7 +110,12 @@ export function CommunitySections({
             </div>
           </RevealBlock>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+          {events.length === 0 ? (
+            <div className="mt-6 rounded-lg border border-stone-200 bg-[#F9FAF8] p-8 text-center text-sm text-stone-600">
+              No upcoming events scheduled yet.
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
             {events.map((evt, idx) => (
               <article
                 key={evt.id}
@@ -154,7 +159,8 @@ export function CommunitySections({
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -179,7 +185,12 @@ export function CommunitySections({
             </div>
           </RevealBlock>
 
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
+          {blogs.length === 0 ? (
+            <div className="mt-6 rounded-lg border border-stone-200 bg-white p-8 text-center text-sm text-stone-600">
+              No blog articles published yet.
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-3">
             {blogs.map((post, idx) => (
               <article
                 key={post.id}
@@ -223,7 +234,8 @@ export function CommunitySections({
                 </div>
               </article>
             ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 

@@ -124,7 +124,9 @@ export function CircularsBoard({ circulars, loading }: CircularsBoardProps) {
           <div className="mt-6 rounded-lg border border-stone-200 bg-white p-8 text-center">
             <FileText className="mx-auto h-7 w-7 text-stone-400" />
             <p className="mt-2.5 text-sm font-semibold text-stone-900">
-              No matching notifications or circulars found
+              {circulars.length === 0
+                ? 'No official letters or circulars published yet'
+                : 'No matching notifications or circulars found'}
             </p>
           </div>
         ) : (

@@ -11,15 +11,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import {
-  DEFAULT_BLOGS,
-  DEFAULT_CIRCULARS,
-  DEFAULT_EVENTS,
-  DEFAULT_FAQS,
-  DEFAULT_NEWS,
-  DEFAULT_OFFICE_BEARERS,
-  DEFAULT_SITE_SETTINGS,
-} from '../data/defaultPortalData';
+import { DEFAULT_SITE_SETTINGS } from '../data/defaultPortalData';
 import type {
   AdminUser,
   BlogPost,
@@ -61,7 +53,6 @@ export async function loadPublicFirestoreData(): Promise<PublicPortalSnapshot> {
       const colRef = collection(db, colName);
       const q = orderField ? query(colRef, orderBy(orderField, 'asc')) : colRef;
       const snap = await getDocs(q);
-      if (snap.empty) return null;
       return snap.docs.map((d) => ({ ...(d.data() as Record<string, unknown>), id: d.id }) as T);
     } catch {
       return null;
@@ -438,50 +429,5 @@ export async function deleteAdminUserInFirestore(uid: string): Promise<void> {
     await deleteDoc(doc(db, 'admins', uid));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `admins/${uid}`);
-  }
-}
-
-// Seed all defaults to Firestore in one atomic batch (run by Admin)
-export async function seedDefaultsToFirestore(): Promise<void> {
-  try {
-    const batch = writeBatch(db);
-
-    for (const n of DEFAULT_NEWS) {
-      const { id, ...rest } = n;
-      batch.set(doc(db, 'news', id), rest);
-    }
-    for (const c of DEFAULT_CIRCULARS) {
-      const { id, ...rest } = c;
-      batch.set(doc(db, 'circulars', id), rest);
-    }
-    for (const b of DEFAULT_BLOGS) {
-      const { id, ...rest } = b;
-      batch.set(doc(db, 'blogs', id), rest);
-    }
-    for (const e of DEFAULT_EVENTS) {
-      const { id, ...rest } = e;
-      batch.set(doc(db, 'events', id), rest);
-    }
-    for (const f of DEFAULT_FAQS) {
-      const { id, ...rest } = f;
-      batch.set(doc(db, 'faqs', id), rest);
-    }
-    for (const o of DEFAULT_OFFICE_BEARERS) {
-      const { id, ...rest } = o;
-      batch.set(doc(db, 'officeBearers', id), rest);
-    }
-    const settingsPayload = {
-      phoneHelpline: DEFAULT_SITE_SETTINGS.phoneHelpline,
-      whatsappNumber: DEFAULT_SITE_SETTINGS.whatsappNumber,
-      whatsappChannelUrl: DEFAULT_SITE_SETTINGS.whatsappChannelUrl,
-      facebookPageUrl: DEFAULT_SITE_SETTINGS.facebookPageUrl,
-      officialEmail: DEFAULT_SITE_SETTINGS.officialEmail,
-      domainName: DEFAULT_SITE_SETTINGS.domainName,
-    };
-    batch.set(doc(db, 'settings', 'site'), settingsPayload);
-
-    await batch.commit();
-  } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, 'batch-seed');
   }
 }

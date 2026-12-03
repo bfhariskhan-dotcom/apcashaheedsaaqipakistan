@@ -1,8 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   onAuthStateChanged,
-  sendEmailVerification,
-  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   type User,
@@ -11,16 +9,12 @@ import {
   BookOpen,
   Calendar,
   CheckCircle,
-  Copy,
-  Database,
   FileText,
-  HelpCircle,
   Lock,
   LogOut,
   Megaphone,
   Printer,
   Settings,
-  ShieldCheck,
   Trash2,
   Upload,
   Users,
@@ -32,31 +26,20 @@ import {
   createCircularInFirestore,
   createEventInFirestore,
   createNewsInFirestore,
-  deleteAdminUserInFirestore,
   deleteBlogInFirestore,
   deleteCircularInFirestore,
   deleteEventInFirestore,
-  deleteFaqInFirestore,
   deleteMembershipInFirestore,
   deleteNewsInFirestore,
-  deleteOfficeBearerInFirestore,
-  listAdminUsersFromFirestore,
   listMembershipsFromFirestore,
-  saveAdminUserInFirestore,
-  saveFaqInFirestore,
-  saveOfficeBearerInFirestore,
   saveSiteSettingsInFirestore,
-  seedDefaultsToFirestore,
   toggleNewsInFirestore,
   updateMembershipInFirestore,
 } from '../services/portalFirestore';
 import type {
-  AdminRole,
-  AdminUser,
   BlogPost,
   BreakingNewsItem,
   CircularCategory,
-  FaqItem,
   MembershipApplication,
   MembershipStatus,
   OfficeBearer,
@@ -76,7 +59,6 @@ interface OfficeBearerPortalProps {
   circulars: OfficialCircular[];
   blogs: BlogPost[];
   events: OrganizationEvent[];
-  faqs: FaqItem[];
   officeBearers: OfficeBearer[];
   siteSettings: SiteSettings;
   onRefreshPublicData: () => Promise<void>;
@@ -88,7 +70,6 @@ type PortalTab =
   | 'circulars'
   | 'blogs'
   | 'events'
-  | 'faqs'
   | 'settings';
 
 export function OfficeBearerPortal({
@@ -98,7 +79,6 @@ export function OfficeBearerPortal({
   circulars,
   blogs,
   events,
-  faqs,
   officeBearers,
   siteSettings,
   onRefreshPublicData,
@@ -117,7 +97,6 @@ export function OfficeBearerPortal({
   );
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState<string | null>(null);
-  const [authInfo, setAuthInfo] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
   const [activeTab, setActiveTab] = useState<PortalTab>('memberships');
@@ -167,32 +146,9 @@ export function OfficeBearerPortal({
   const [eventImageUrl, setEventImageUrl] = useState<string | undefined>(undefined);
   const [eventSubmitting, setEventSubmitting] = useState(false);
 
-  // FAQ state
-  const [faqQuestion, setFaqQuestion] = useState('');
-  const [faqAnswer, setFaqAnswer] = useState('');
-  const [faqOrder, setFaqOrder] = useState('5');
-  const [faqSubmitting, setFaqSubmitting] = useState(false);
-
-  // Office Bearer state
-  const [bearerName, setBearerName] = useState('');
-  const [bearerDesignation, setBearerDesignation] = useState('');
-  const [bearerWing, setBearerWing] = useState<OrganizationWing>('Pakistan Central');
-  const [bearerPhone, setBearerPhone] = useState('');
-  const [bearerEmail, setBearerEmail] = useState('');
-  const [bearerSubmitting, setBearerSubmitting] = useState(false);
-
-  // Authorized Admin UID roster state (/admins)
-  const [adminUsers, setAdminUsers] = useState<AdminUser[]>([]);
-  const [adminUidInput, setAdminUidInput] = useState('');
-  const [adminNameInput, setAdminNameInput] = useState('');
-  const [adminEmailInput, setAdminEmailInput] = useState('');
-  const [adminRoleInput, setAdminRoleInput] = useState<AdminRole>('Chairman');
-  const [adminSaving, setAdminSaving] = useState(false);
-
   // Website Settings state
   const [settingsDraft, setSettingsDraft] = useState<SiteSettings>(siteSettings);
   const [settingsSaving, setSettingsSaving] = useState(false);
-  const [seeding, setSeeding] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
 
   const [portalFeedback, setPortalFeedback] = useState<string | null>(null);
@@ -211,7 +167,6 @@ export function OfficeBearerPortal({
 
   const loadMemberships = async () => {
     setMembersLoading(true);
-    setPortalError(null);
     try {
       const firestoreList = await listMembershipsFromFirestore();
       const localRaw = localStorage.getItem('apca_local_memberships');
@@ -219,16 +174,10 @@ export function OfficeBearerPortal({
       const seen = new Set(firestoreList.map((m) => m.id));
       const merged = [...firestoreList, ...localList.filter((m) => !seen.has(m.id))];
       setMemberships(merged);
-    } catch (err) {
+    } catch {
       const localRaw = localStorage.getItem('apca_local_memberships');
       const localList: MembershipApplication[] = localRaw ? JSON.parse(localRaw) : [];
       setMemberships(localList);
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('permission') || msg.includes('PERMISSION_DENIED')) {
-        setPortalError(
-          'Firestore security rules blocked reading memberships. Please publish the Firestore rules in Firebase Console and verify your Admin account.'
-        );
-      }
     } finally {
       setMembersLoading(false);
     }
@@ -237,9 +186,6 @@ export function OfficeBearerPortal({
   useEffect(() => {
     if (open && user) {
       void loadMemberships();
-      void listAdminUsersFromFirestore().then((list) => {
-        setAdminUsers(list);
-      });
     }
   }, [open, user]);
 
@@ -248,15 +194,14 @@ export function OfficeBearerPortal({
   const formatActionError = (err: unknown): string => {
     const raw = err instanceof Error ? err.message : String(err);
     if (raw.includes('permission') || raw.includes('PERMISSION_DENIED')) {
-      return 'Permission denied by Firestore rules. Verify your email or add your UID to the admins collection in Firestore.';
+      return 'Permission denied. Please verify your Admin authorization in Firebase.';
     }
-    return 'Action failed. Check your internet connection and Firebase rules.';
+    return 'Action failed. Check your internet connection and try again.';
   };
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    setAuthInfo(null);
     setAuthLoading(true);
     try {
       await signInWithEmailAndPassword(auth, email.trim().toLowerCase(), password);
@@ -276,31 +221,6 @@ export function OfficeBearerPortal({
       }
     } finally {
       setAuthLoading(false);
-    }
-  };
-
-  const handlePasswordReset = async () => {
-    setAuthError(null);
-    setAuthInfo(null);
-    if (!email.trim()) {
-      setAuthError('Enter your Admin email address first.');
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email.trim().toLowerCase());
-      setAuthInfo(`Password reset link sent to ${email.trim().toLowerCase()}.`);
-    } catch {
-      setAuthError('Could not send password reset email. Check the email address.');
-    }
-  };
-
-  const handleSendVerifyEmail = async () => {
-    if (!user) return;
-    try {
-      await sendEmailVerification(user);
-      setPortalFeedback(`Verification link sent to ${user.email}. Open your inbox and confirm.`);
-    } catch {
-      setPortalError('Could not send verification email right now.');
     }
   };
 
@@ -515,120 +435,6 @@ export function OfficeBearerPortal({
     }
   };
 
-  // FAQ handlers
-  const handleSaveFaq = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!faqQuestion.trim() || !faqAnswer.trim()) return;
-    setFaqSubmitting(true);
-    setPortalFeedback(null);
-    setPortalError(null);
-    try {
-      await saveFaqInFirestore({
-        id: '',
-        question: faqQuestion,
-        answer: faqAnswer,
-        sortOrder: Number(faqOrder) || faqs.length + 1,
-      });
-      setFaqQuestion('');
-      setFaqAnswer('');
-      setFaqOrder(String(faqs.length + 2));
-      setPortalFeedback('FAQ added to website.');
-      await onRefreshPublicData();
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    } finally {
-      setFaqSubmitting(false);
-    }
-  };
-
-  const handleDeleteFaq = async (id: string) => {
-    setPortalError(null);
-    try {
-      await deleteFaqInFirestore(id);
-      setPortalFeedback('FAQ deleted.');
-      await onRefreshPublicData();
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    }
-  };
-
-  // Office Bearer handlers
-  const handleAddOfficeBearer = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!bearerName.trim() || !bearerDesignation.trim() || !bearerPhone.trim()) return;
-    setBearerSubmitting(true);
-    setPortalFeedback(null);
-    setPortalError(null);
-    try {
-      await saveOfficeBearerInFirestore({
-        id: '',
-        name: bearerName,
-        designation: bearerDesignation,
-        wing: bearerWing,
-        phone: bearerPhone,
-        email: bearerEmail.trim() || settingsDraft.officialEmail,
-        sortOrder: officeBearers.length + 1,
-      });
-      setBearerName('');
-      setBearerDesignation('');
-      setBearerPhone('');
-      setBearerEmail('');
-      setPortalFeedback('Office bearer added to directory.');
-      await onRefreshPublicData();
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    } finally {
-      setBearerSubmitting(false);
-    }
-  };
-
-  const handleDeleteOfficeBearer = async (id: string) => {
-    setPortalError(null);
-    try {
-      await deleteOfficeBearerInFirestore(id);
-      setPortalFeedback('Office bearer removed.');
-      await onRefreshPublicData();
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    }
-  };
-
-  const handleSaveAdminUser = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!adminUidInput.trim() || !adminNameInput.trim() || !adminEmailInput.trim()) return;
-    setAdminSaving(true);
-    setPortalFeedback(null);
-    setPortalError(null);
-    try {
-      await saveAdminUserInFirestore({
-        uid: adminUidInput.trim(),
-        name: adminNameInput.trim(),
-        email: adminEmailInput.trim().toLowerCase(),
-        role: adminRoleInput,
-      });
-      setAdminUidInput('');
-      setAdminNameInput('');
-      setAdminEmailInput('');
-      setAdminUsers(await listAdminUsersFromFirestore());
-      setPortalFeedback('Authorized Admin UID saved to Firestore.');
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    } finally {
-      setAdminSaving(false);
-    }
-  };
-
-  const handleDeleteAdminUser = async (uid: string) => {
-    setPortalError(null);
-    try {
-      await deleteAdminUserInFirestore(uid);
-      setAdminUsers(await listAdminUsersFromFirestore());
-      setPortalFeedback('Admin UID removed.');
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    }
-  };
-
   // Settings handlers
   const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault();
@@ -643,21 +449,6 @@ export function OfficeBearerPortal({
       setPortalError(formatActionError(err));
     } finally {
       setSettingsSaving(false);
-    }
-  };
-
-  const handleSeedDefaults = async () => {
-    setSeeding(true);
-    setPortalFeedback(null);
-    setPortalError(null);
-    try {
-      await seedDefaultsToFirestore();
-      setPortalFeedback('Default News, Circulars, Blogs, Events, FAQs, Leadership & Settings synced to Firestore.');
-      await onRefreshPublicData();
-    } catch (err) {
-      setPortalError(formatActionError(err));
-    } finally {
-      setSeeding(false);
     }
   };
 
@@ -872,11 +663,6 @@ export function OfficeBearerPortal({
                 {authError}
               </div>
             )}
-            {authInfo && (
-              <div className="rounded-md border border-[#0F5132]/40 bg-[#F9FAF8] px-3.5 py-2.5 text-xs font-medium text-[#0F5132]">
-                {authInfo}
-              </div>
-            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
@@ -910,43 +696,19 @@ export function OfficeBearerPortal({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                onClick={handlePasswordReset}
-                className="text-xs font-semibold text-[#0F5132] hover:underline"
-              >
-                Forgot password?
-              </button>
+            <div className="flex justify-end pt-1">
               <button
                 type="submit"
                 disabled={authLoading}
-                className="rounded-md bg-[#0F5132] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60 transition-colors"
+                className="w-full sm:w-auto rounded-md bg-[#0F5132] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60 transition-colors"
               >
                 {authLoading ? 'Signing in...' : 'Sign In to Admin'}
               </button>
             </div>
           </form>
         ) : (
-          /* Authenticated A-to-Z Admin Workspace */
+          /* Authenticated Admin Workspace */
           <div className="p-4 sm:p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-            {!user.emailVerified && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
-                <span>
-                  Email not verified yet. Verify your email or add UID{' '}
-                  <strong className="font-mono">{user.uid}</strong> to Firestore{' '}
-                  <code className="font-mono">/admins</code>.
-                </span>
-                <button
-                  type="button"
-                  onClick={handleSendVerifyEmail}
-                  className="rounded border border-amber-700 bg-white px-2.5 py-1 font-semibold text-amber-900 hover:bg-amber-100"
-                >
-                  Send Verification Email
-                </button>
-              </div>
-            )}
-
             {/* Tab Navigation */}
             <div className="flex flex-wrap items-center gap-1.5 border-b border-stone-200 pb-3">
               {(
@@ -956,8 +718,7 @@ export function OfficeBearerPortal({
                   { id: 'circulars', label: `Circulars (${circulars.length})`, Icon: FileText },
                   { id: 'blogs', label: `Blogs (${blogs.length})`, Icon: BookOpen },
                   { id: 'events', label: `Events (${events.length})`, Icon: Calendar },
-                  { id: 'faqs', label: `FAQs (${faqs.length})`, Icon: HelpCircle },
-                  { id: 'settings', label: 'Settings & Admins', Icon: Settings },
+                  { id: 'settings', label: 'Settings', Icon: Settings },
                 ] as const
               ).map(({ id, label, Icon }) => (
                 <button
@@ -1622,408 +1383,114 @@ export function OfficeBearerPortal({
               </div>
             )}
 
-            {/* TAB 6: FAQs */}
-            {activeTab === 'faqs' && (
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                <form
-                  onSubmit={handleSaveFaq}
-                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
-                >
-                  <h3 className="font-display text-base font-bold text-stone-900">Add New FAQ</h3>
+            {/* TAB 6: SETTINGS */}
+            {activeTab === 'settings' && (
+              <form
+                onSubmit={handleSaveSettings}
+                className="mx-auto max-w-2xl rounded-lg border border-stone-200 bg-[#F9FAF8] p-5 space-y-4"
+              >
+                <h3 className="font-display text-base font-bold text-stone-900">
+                  Website Contact &amp; Channel Settings
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700">Question</label>
+                    <label className="block text-xs font-semibold text-stone-700">
+                      Phone Helpline
+                    </label>
                     <input
                       type="text"
                       required
-                      value={faqQuestion}
-                      onChange={(e) => setFaqQuestion(e.target.value)}
-                      placeholder="e.g. How long does verification take?"
-                      className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold text-stone-700">Answer</label>
-                    <textarea
-                      rows={4}
-                      required
-                      value={faqAnswer}
-                      onChange={(e) => setFaqAnswer(e.target.value)}
-                      placeholder="Clear answer displayed to visitors..."
-                      className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
+                      value={settingsDraft.phoneHelpline}
+                      onChange={(e) =>
+                        setSettingsDraft((s) => ({ ...s, phoneHelpline: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold text-stone-700">
-                      Display Order
+                      WhatsApp Number
                     </label>
                     <input
-                      type="number"
-                      min={1}
-                      value={faqOrder}
-                      onChange={(e) => setFaqOrder(e.target.value)}
-                      className="mt-1 w-28 rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    disabled={faqSubmitting}
-                    className="w-full rounded-md bg-[#0F5132] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60"
-                  >
-                    {faqSubmitting ? 'Saving...' : 'Add FAQ'}
-                  </button>
-                </form>
-
-                <div className="lg:col-span-7 space-y-2.5">
-                  <h3 className="font-display text-base font-bold text-stone-900">
-                    Website FAQs ({faqs.length})
-                  </h3>
-                  {faqs.map((faq) => (
-                    <div
-                      key={faq.id}
-                      className="flex items-start justify-between gap-3 rounded-md border border-stone-200 bg-white p-3.5"
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <p className="text-sm font-semibold text-stone-900">{faq.question}</p>
-                        <p className="text-xs text-stone-600">{faq.answer}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteFaq(faq.id)}
-                        aria-label="Delete FAQ"
-                        className="rounded border border-stone-200 p-1.5 text-stone-500 hover:text-[#991B1B] shrink-0"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* TAB 7: SETTINGS, LEADERSHIP & FIRESTORE SYNC */}
-            {activeTab === 'settings' && (
-              <div className="space-y-6">
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-                  {/* Website Contact & Social Settings */}
-                  <form
-                    onSubmit={handleSaveSettings}
-                    className="lg:col-span-6 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
-                  >
-                    <h3 className="font-display text-base font-bold text-stone-900">
-                      Website Contact &amp; Channel Settings
-                    </h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs font-semibold text-stone-700">
-                          Phone Helpline
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={settingsDraft.phoneHelpline}
-                          onChange={(e) =>
-                            setSettingsDraft((s) => ({ ...s, phoneHelpline: e.target.value }))
-                          }
-                          className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-stone-700">
-                          WhatsApp Number
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={settingsDraft.whatsappNumber}
-                          onChange={(e) =>
-                            setSettingsDraft((s) => ({ ...s, whatsappNumber: e.target.value }))
-                          }
-                          className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700">
-                        Official Email
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={settingsDraft.officialEmail}
-                        onChange={(e) =>
-                          setSettingsDraft((s) => ({ ...s, officialEmail: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700">
-                        WhatsApp Channel Link
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        value={settingsDraft.whatsappChannelUrl}
-                        onChange={(e) =>
-                          setSettingsDraft((s) => ({ ...s, whatsappChannelUrl: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700">
-                        Facebook Page Link
-                      </label>
-                      <input
-                        type="url"
-                        required
-                        value={settingsDraft.facebookPageUrl}
-                        onChange={(e) =>
-                          setSettingsDraft((s) => ({ ...s, facebookPageUrl: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-stone-700">
-                        Website Domain
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={settingsDraft.domainName}
-                        onChange={(e) =>
-                          setSettingsDraft((s) => ({ ...s, domainName: e.target.value }))
-                        }
-                        className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={settingsSaving}
-                      className="w-full rounded-md bg-[#0F5132] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60"
-                    >
-                      {settingsSaving ? 'Saving...' : 'Save Website Settings'}
-                    </button>
-                  </form>
-
-                  {/* Office Bearers / Leadership Management */}
-                  <div className="lg:col-span-6 space-y-4">
-                    <form
-                      onSubmit={handleAddOfficeBearer}
-                      className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
-                    >
-                      <h3 className="font-display text-base font-bold text-stone-900">
-                        Central &amp; Sindh Office Bearers
-                      </h3>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <input
-                          type="text"
-                          required
-                          value={bearerName}
-                          onChange={(e) => setBearerName(e.target.value)}
-                          placeholder="Full Name"
-                          className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs"
-                        />
-                        <input
-                          type="text"
-                          required
-                          value={bearerDesignation}
-                          onChange={(e) => setBearerDesignation(e.target.value)}
-                          placeholder="Title (e.g. Chairman / President)"
-                          className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs"
-                        />
-                        <select
-                          value={bearerWing}
-                          onChange={(e) => setBearerWing(e.target.value as OrganizationWing)}
-                          className="rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
-                        >
-                          <option value="Pakistan Central">Pakistan Central</option>
-                          <option value="Sindh Provincial">Sindh Provincial</option>
-                        </select>
-                        <input
-                          type="text"
-                          required
-                          value={bearerPhone}
-                          onChange={(e) => setBearerPhone(e.target.value)}
-                          placeholder="+92 300 0000000"
-                          className="rounded-md border border-stone-300 bg-white px-3 py-1.5 font-mono text-xs"
-                        />
-                        <input
-                          type="email"
-                          value={bearerEmail}
-                          onChange={(e) => setBearerEmail(e.target.value)}
-                          placeholder="Admin Login Email (optional)"
-                          className="sm:col-span-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        disabled={bearerSubmitting}
-                        className="rounded-md bg-[#0F5132] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60"
-                      >
-                        {bearerSubmitting ? 'Adding...' : 'Add Office Bearer'}
-                      </button>
-                    </form>
-
-                    <div className="space-y-2">
-                      {officeBearers.map((leader) => (
-                        <div
-                          key={leader.id}
-                          className="flex items-center justify-between gap-2 rounded-md border border-stone-200 bg-white px-3.5 py-2.5 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-semibold text-stone-900">
-                              {leader.name}{' '}
-                              <span className="font-normal text-stone-500">
-                                ({leader.designation})
-                              </span>
-                            </p>
-                            <p className="font-mono text-stone-600 truncate">
-                              {leader.wing} · {leader.phone}
-                              {leader.email ? ` · ${leader.email}` : ''}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOfficeBearer(leader.id)}
-                            aria-label="Remove office bearer"
-                            className="rounded border border-stone-200 p-1.5 text-stone-500 hover:text-[#991B1B] shrink-0"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Authorized Admin UIDs (/admins) Manager */}
-                <div className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-4">
-                  <div className="space-y-1">
-                    <h3 className="font-display text-base font-bold text-stone-900 flex items-center gap-1.5">
-                      <ShieldCheck className="h-4 w-4 text-[#0F5132]" />
-                      <span>Authorize 3 Admin Firebase Accounts (UID Registry)</span>
-                    </h3>
-                    <p className="text-xs text-stone-600">
-                      After creating the 3 Admin emails &amp; passwords in Firebase Authentication, paste each user&apos;s UID here so they immediately receive full Admin permissions.
-                    </p>
-                  </div>
-
-                  <form
-                    onSubmit={handleSaveAdminUser}
-                    className="grid grid-cols-1 gap-2.5 sm:grid-cols-12"
-                  >
-                    <input
                       type="text"
                       required
-                      value={adminUidInput}
-                      onChange={(e) => setAdminUidInput(e.target.value)}
-                      placeholder="Firebase Auth UID"
-                      className="sm:col-span-3 rounded-md border border-stone-300 bg-white px-3 py-1.5 font-mono text-xs"
+                      value={settingsDraft.whatsappNumber}
+                      onChange={(e) =>
+                        setSettingsDraft((s) => ({ ...s, whatsappNumber: e.target.value }))
+                      }
+                      className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
                     />
-                    <input
-                      type="text"
-                      required
-                      value={adminNameInput}
-                      onChange={(e) => setAdminNameInput(e.target.value)}
-                      placeholder="Admin Name (e.g. Sajjad Saraiki)"
-                      className="sm:col-span-3 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={adminEmailInput}
-                      onChange={(e) => setAdminEmailInput(e.target.value)}
-                      placeholder="Email"
-                      className="sm:col-span-3 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs"
-                    />
-                    <select
-                      value={adminRoleInput}
-                      onChange={(e) => setAdminRoleInput(e.target.value as AdminRole)}
-                      className="sm:col-span-2 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-xs"
-                    >
-                      <option value="Chairman">Chairman</option>
-                      <option value="President">President</option>
-                      <option value="General Secretary">General Secretary</option>
-                      <option value="Admin">Admin</option>
-                    </select>
-                    <button
-                      type="submit"
-                      disabled={adminSaving}
-                      className="sm:col-span-1 rounded-md bg-[#0F5132] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60"
-                    >
-                      {adminSaving ? '...' : 'Add'}
-                    </button>
-                  </form>
-
-                  {adminUsers.length > 0 && (
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {adminUsers.map((adm) => (
-                        <div
-                          key={adm.uid}
-                          className="flex items-center justify-between gap-2 rounded-md border border-stone-200 bg-white px-3.5 py-2 text-xs"
-                        >
-                          <div className="min-w-0">
-                            <p className="font-semibold text-stone-900">
-                              {adm.name} <span className="text-[#0F5132]">({adm.role})</span>
-                            </p>
-                            <p className="font-mono text-[11px] text-stone-500 truncate">
-                              {adm.email} · {adm.uid}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteAdminUser(adm.uid)}
-                            aria-label="Remove authorized admin"
-                            className="rounded border border-stone-200 p-1.5 text-stone-500 hover:text-[#991B1B] shrink-0"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Firebase Sync & Admin UID Info */}
-                <div className="rounded-lg border border-stone-200 bg-white p-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="space-y-1">
-                    <p className="text-xs font-bold text-stone-900 flex items-center gap-1.5">
-                      <Database className="h-3.5 w-3.5 text-[#0F5132]" />
-                      <span>Firestore Database Sync &amp; Your Auth UID</span>
-                    </p>
-                    <p className="text-xs text-stone-600">
-                      Signed-in UID:{' '}
-                      <span className="font-mono font-semibold text-stone-900">{user.uid}</span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          void navigator.clipboard?.writeText(user.uid);
-                          setPortalFeedback('Auth UID copied to clipboard.');
-                        }}
-                        className="ml-2 inline-flex items-center gap-1 text-[#0F5132] hover:underline"
-                      >
-                        <Copy className="h-3 w-3" />
-                        Copy
-                      </button>
-                    </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={seeding}
-                    onClick={handleSeedDefaults}
-                    className="rounded-md border border-[#0F5132] bg-[#F9FAF8] px-4 py-2 text-xs font-semibold text-[#0F5132] hover:bg-[#0F5132] hover:text-white transition-colors shrink-0"
-                  >
-                    {seeding ? 'Syncing...' : 'Sync Default Data to Firestore'}
-                  </button>
                 </div>
-              </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Official Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={settingsDraft.officialEmail}
+                    onChange={(e) =>
+                      setSettingsDraft((s) => ({ ...s, officialEmail: e.target.value }))
+                    }
+                    className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">
+                    WhatsApp Channel Link
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={settingsDraft.whatsappChannelUrl}
+                    onChange={(e) =>
+                      setSettingsDraft((s) => ({ ...s, whatsappChannelUrl: e.target.value }))
+                    }
+                    className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Facebook Page Link
+                  </label>
+                  <input
+                    type="url"
+                    required
+                    value={settingsDraft.facebookPageUrl}
+                    onChange={(e) =>
+                      setSettingsDraft((s) => ({ ...s, facebookPageUrl: e.target.value }))
+                    }
+                    className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-stone-700">
+                    Website Domain
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={settingsDraft.domainName}
+                    onChange={(e) =>
+                      setSettingsDraft((s) => ({ ...s, domainName: e.target.value }))
+                    }
+                    className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 font-mono text-xs"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={settingsSaving}
+                  className="w-full rounded-md bg-[#0F5132] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0B3D26] disabled:opacity-60"
+                >
+                  {settingsSaving ? 'Saving...' : 'Save Website Settings'}
+                </button>
+              </form>
             )}
           </div>
         )}
