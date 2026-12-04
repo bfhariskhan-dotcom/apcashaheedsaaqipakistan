@@ -91,9 +91,10 @@ export function AboutUsPage({
               staff.
             </li>
             <li>
-              Representing clerical cadres across Sindh and federal ministries regarding pay-scale
-              upgradation, secretariat parity allowances, medical/house rent revisions, and
-              benevolent fund protections.
+              Representing clerical cadres across the National Assembly of Pakistan (Islamabad) and
+              the five Assemblies (Sindh, Punjab, Balochistan, Khyber Pakhtunkhwa, and
+              Gilgit-Baltistan) regarding pay-scale upgradation, secretariat parity allowances,
+              medical/house rent revisions, and benevolent fund protections.
             </li>
             <li>
               Publishing verified notifications, official letters, and provincial circulars so

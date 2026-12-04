@@ -15,13 +15,12 @@ import { PrintableMembershipSheet } from './PrintableMembershipSheet';
 import { RevealBlock } from './ScrollAndCursorFX';
 
 const PROVINCES = [
-  'Sindh',
-  'Punjab',
-  'Khyber Pakhtunkhwa',
-  'Balochistan',
-  'Islamabad Capital Territory',
-  'Gilgit-Baltistan',
-  'Azad Jammu & Kashmir',
+  'Sindh Assembly',
+  'Punjab Assembly',
+  'Balochistan Assembly',
+  'Khyber Pakhtunkhwa Assembly',
+  'Gilgit-Baltistan Assembly',
+  'National Assembly Pakistan (Islamabad)',
 ];
 
 const DISTRICT_SUGGESTIONS = [
@@ -51,6 +50,8 @@ const DISTRICT_SUGGESTIONS = [
   'Multan',
   'Peshawar',
   'Quetta',
+  'Gilgit',
+  'Skardu',
 ];
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -58,7 +59,7 @@ const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const INITIAL_FORM: MembershipPayload = {
   cnic: '',
   district: '',
-  province: 'Sindh',
+  province: 'Sindh Assembly',
   name: '',
   fatherNameWithCaste: '',
   designation: '',
@@ -93,7 +94,7 @@ function buildWhatsAppMembershipUrl(
     '*MEMBERSHIP FORM*',
     applicationRef ? `Ref: ${applicationRef}` : '',
     `CNIC #: ${formatCnic(data.cnic) || '-'}`,
-    `District: ${data.district || '-'} | Province: ${data.province || '-'}`,
+    `District: ${data.district || '-'} | Assembly / Province: ${data.province || '-'}`,
     `01. Name: ${data.name || '-'}`,
     `02. Father's Name (Caste): ${data.fatherNameWithCaste || '-'}`,
     `03. Designation: ${data.designation || '-'}`,
@@ -496,7 +497,7 @@ export function MembershipFormSection({
                     htmlFor="member-province"
                     className="block text-xs font-semibold text-stone-700"
                   >
-                    Province <span className="text-[#991B1B]">*</span>
+                    Assembly / Province <span className="text-[#991B1B]">*</span>
                   </label>
                   <select
                     id="member-province"

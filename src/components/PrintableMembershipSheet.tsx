@@ -136,7 +136,7 @@ export function PrintableMembershipSheet({
           </div>
           <div className="p-2.5 min-w-0">
             <p className="text-[10px] font-semibold uppercase tracking-wide text-stone-500">
-              Province
+              Assembly / Province
             </p>
             <p className="mt-0.5 text-xs font-bold text-stone-950 break-words">
               {data.province || <span className="font-normal text-stone-400">Not filled</span>}
@@ -193,7 +193,7 @@ export function PrintableMembershipSheet({
                 {data.district || '____________'}
               </span>
               <span className="mx-4"></span>
-              Province:{' '}
+              Assembly / Province:{' '}
               <span className="inline-block min-w-32 border-b border-dotted border-stone-700 px-2 font-bold">
                 {data.province || '____________'}
               </span>

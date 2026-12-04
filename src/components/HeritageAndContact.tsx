@@ -88,14 +88,14 @@ export function HeritageAndContact({
 
               <div className="rounded-lg border border-stone-200 bg-white p-4 sm:p-6 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm">
                 <p className="font-mono text-[11px] sm:text-xs font-semibold text-[#0F5132]">
-                  02. Sindh &amp; Federal Units
+                  02. National &amp; 5 Assemblies
                 </p>
                 <h3 className="mt-1.5 font-display text-base sm:text-lg font-bold text-stone-900">
-                  District-Level Representation
+                  Pakistan &amp; Provincial Assemblies
                 </h3>
                 <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-stone-600">
-                  Active District Presidents and General Secretaries across Sindh and Pakistan
-                  coordinating welfare and departmental grievances.
+                  Representing clerks across the National Assembly (Islamabad) and all five
+                  assemblies: Sindh, Punjab, Balochistan, Khyber Pakhtunkhwa, and Gilgit-Baltistan.
                 </p>
               </div>
 
