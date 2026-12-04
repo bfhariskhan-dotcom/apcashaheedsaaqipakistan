@@ -68,9 +68,6 @@ export default function App() {
     if (fsData.blogs) setBlogs(fsData.blogs);
     if (fsData.events) setEvents(fsData.events);
     if (fsData.faqs && fsData.faqs.length > 0) setFaqs(fsData.faqs);
-    if (fsData.officeBearers && fsData.officeBearers.length > 0) {
-      setOfficeBearers(fsData.officeBearers);
-    }
     if (fsData.siteSettings) setSiteSettings(fsData.siteSettings);
 
     // Check Express API only if Firestore read failed (e.g. offline local Node mode)
