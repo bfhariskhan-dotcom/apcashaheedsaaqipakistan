@@ -169,13 +169,14 @@ export async function createNewsInFirestore(
   item: Omit<BreakingNewsItem, 'id'>
 ): Promise<BreakingNewsItem> {
   const id = makeDocId('news');
+  const headline = item.headline.trim().slice(0, 240);
   const payload = {
-    headline: item.headline.trim().slice(0, 240),
-    summary: item.summary.trim().slice(0, 2000),
+    headline,
+    summary: (item.summary.trim() || headline).slice(0, 2000),
     wing: item.wing,
     urgent: Boolean(item.urgent),
     active: Boolean(item.active),
-    publishedAt: item.publishedAt.slice(0, 32),
+    publishedAt: (item.publishedAt.trim() || new Date().toISOString().slice(0, 10)).slice(0, 32),
   };
   try {
     await setDoc(doc(db, 'news', id), payload);
@@ -206,12 +207,13 @@ export async function createCircularInFirestore(
   item: Omit<OfficialCircular, 'id'>
 ): Promise<OfficialCircular> {
   const id = makeDocId('circ');
+  const today = new Date().toISOString().slice(0, 10);
   const payload: Record<string, unknown> = {
-    referenceNo: item.referenceNo.trim().slice(0, 120),
+    referenceNo: (item.referenceNo.trim() || `APCA/SS/${today}`).slice(0, 120),
     category: item.category,
     wing: item.wing,
-    issueDate: item.issueDate.slice(0, 32),
-    issuedBy: item.issuedBy.trim().slice(0, 200),
+    issueDate: (item.issueDate.trim() || today).slice(0, 32),
+    issuedBy: (item.issuedBy.trim() || 'APCA Shaheed Saaqi Secretariat').slice(0, 200),
     subject: item.subject.trim().slice(0, 300),
     body: item.body.trim().slice(0, 12000),
     createdAt: item.createdAt || new Date().toISOString(),
@@ -241,13 +243,14 @@ export async function deleteCircularInFirestore(id: string): Promise<void> {
 // Blogs CRUD
 export async function createBlogInFirestore(item: Omit<BlogPost, 'id'>): Promise<BlogPost> {
   const id = makeDocId('blog');
+  const content = item.content.trim().slice(0, 20000);
   const payload: Record<string, unknown> = {
     title: item.title.trim().slice(0, 260),
-    category: item.category.trim().slice(0, 80),
-    author: item.author.trim().slice(0, 140),
-    publishedAt: item.publishedAt.slice(0, 32),
-    excerpt: item.excerpt.trim().slice(0, 500),
-    content: item.content.trim().slice(0, 20000),
+    category: (item.category.trim() || 'Organization Update').slice(0, 80),
+    author: (item.author.trim() || 'APCA Shaheed Saaqi Secretariat').slice(0, 140),
+    publishedAt: (item.publishedAt.trim() || new Date().toISOString().slice(0, 10)).slice(0, 32),
+    excerpt: (item.excerpt.trim() || content.slice(0, 180)).slice(0, 500),
+    content,
   };
   if (item.imageUrl) {
     payload.imageUrl = item.imageUrl.slice(0, 600000);
@@ -273,13 +276,14 @@ export async function createEventInFirestore(
   item: Omit<OrganizationEvent, 'id'>
 ): Promise<OrganizationEvent> {
   const id = makeDocId('evt');
+  const title = item.title.trim().slice(0, 240);
   const payload: Record<string, unknown> = {
-    title: item.title.trim().slice(0, 240),
-    date: item.date.slice(0, 32),
-    time: item.time.trim().slice(0, 40),
+    title,
+    date: (item.date.trim() || new Date().toISOString().slice(0, 10)).slice(0, 32),
+    time: (item.time.trim() || '11:00 AM').slice(0, 40),
     location: item.location.trim().slice(0, 240),
     wing: item.wing,
-    description: item.description.trim().slice(0, 3000),
+    description: (item.description.trim() || title).slice(0, 3000),
   };
   if (item.imageUrl) {
     payload.imageUrl = item.imageUrl.slice(0, 600000);
@@ -356,12 +360,12 @@ export async function deleteOfficeBearerInFirestore(id: string): Promise<void> {
 // Website Settings (public non-secret contact & social fields only)
 export async function saveSiteSettingsInFirestore(settings: SiteSettings): Promise<SiteSettings> {
   const payload = {
-    phoneHelpline: settings.phoneHelpline.trim().slice(0, 40),
-    whatsappNumber: settings.whatsappNumber.trim().slice(0, 40),
-    whatsappChannelUrl: settings.whatsappChannelUrl.trim().slice(0, 500),
-    facebookPageUrl: settings.facebookPageUrl.trim().slice(0, 500),
-    officialEmail: settings.officialEmail.trim().toLowerCase().slice(0, 160),
-    domainName: settings.domainName.trim().slice(0, 160),
+    phoneHelpline: (settings.phoneHelpline.trim() || DEFAULT_SITE_SETTINGS.phoneHelpline).slice(0, 40),
+    whatsappNumber: (settings.whatsappNumber.trim() || DEFAULT_SITE_SETTINGS.whatsappNumber).slice(0, 40),
+    whatsappChannelUrl: (settings.whatsappChannelUrl.trim() || DEFAULT_SITE_SETTINGS.whatsappChannelUrl).slice(0, 500),
+    facebookPageUrl: (settings.facebookPageUrl.trim() || DEFAULT_SITE_SETTINGS.facebookPageUrl).slice(0, 500),
+    officialEmail: (settings.officialEmail.trim().toLowerCase() || DEFAULT_SITE_SETTINGS.officialEmail).slice(0, 160),
+    domainName: (settings.domainName.trim() || DEFAULT_SITE_SETTINGS.domainName).slice(0, 160),
   };
   try {
     await setDoc(doc(db, 'settings', 'site'), payload);

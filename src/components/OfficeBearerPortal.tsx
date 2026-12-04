@@ -194,7 +194,7 @@ export function OfficeBearerPortal({
   const formatActionError = (err: unknown): string => {
     const raw = err instanceof Error ? err.message : String(err);
     if (raw.includes('permission') || raw.includes('PERMISSION_DENIED')) {
-      return 'Permission denied. Please verify your Admin authorization in Firebase.';
+      return `Permission denied by Firestore Rules for UID (${user?.uid || 'not signed in'}). Please paste and Publish the updated Firestore Rules in Firebase Console.`;
     }
     return 'Action failed. Check your internet connection and try again.';
   };
@@ -267,8 +267,8 @@ export function OfficeBearerPortal({
     setPortalError(null);
     try {
       await createNewsInFirestore({
-        headline: newsHeadline,
-        summary: newsSummary || newsHeadline,
+        headline: newsHeadline.trim(),
+        summary: newsSummary.trim() || newsHeadline.trim(),
         wing: newsWing,
         urgent: newsUrgent,
         active: true,
@@ -403,12 +403,12 @@ export function OfficeBearerPortal({
     setPortalError(null);
     try {
       await createEventInFirestore({
-        title: eventTitle,
-        date: eventDate,
-        time: eventTime,
-        location: eventLocation,
+        title: eventTitle.trim(),
+        date: eventDate || new Date().toISOString().slice(0, 10),
+        time: eventTime.trim() || '11:00 AM',
+        location: eventLocation.trim(),
         wing: eventWing,
-        description: eventDescription || eventTitle,
+        description: eventDescription.trim() || eventTitle.trim(),
         imageUrl: eventImageUrl,
       });
       setEventTitle('');

@@ -24,10 +24,15 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Admin access: authorized UID, listed in /admins/{uid}, OR verified official Secretariat email
+    // Admin access: any of the 4 authorized Admin UIDs, listed in /admins/{uid}, OR verified official Secretariat email
     function isAdmin() {
       return isSignedIn() && (
-        request.auth.uid in ['sbIYUcw8kZXCy3R9fb6cqa5ctkz2'] ||
+        request.auth.uid in [
+          'sbIYUcw8kZXCy3R9fb6cqa5ctkz2',
+          'UIGeIdB8XMf6VzVcwpoEJbY1Do53',
+          'SckNEYlztoMZPX6irmJPABDv14s1',
+          'SzN6eNny26f9hlx8EIkLXjHDqN33'
+        ] ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
         (
           request.auth.token.email in [
@@ -54,7 +59,7 @@ service cloud.firestore {
         && isValidWing(data.wing)
         && data.urgent is bool
         && data.active is bool
-        && data.publishedAt is string && data.publishedAt.size() >= 4 && data.publishedAt.size() <= 32
+        && data.publishedAt is string && data.publishedAt.size() >= 1 && data.publishedAt.size() <= 32
         && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64));
     }
 
@@ -64,11 +69,11 @@ service cloud.firestore {
         && data.referenceNo is string && data.referenceNo.size() >= 1 && data.referenceNo.size() <= 120
         && data.category in ['Notification', 'Official Letter', 'Circular', 'Press Release']
         && isValidWing(data.wing)
-        && data.issueDate is string && data.issueDate.size() >= 4 && data.issueDate.size() <= 32
+        && data.issueDate is string && data.issueDate.size() >= 1 && data.issueDate.size() <= 32
         && data.issuedBy is string && data.issuedBy.size() >= 1 && data.issuedBy.size() <= 200
         && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 300
         && data.body is string && data.body.size() >= 1 && data.body.size() <= 12000
-        && data.createdAt is string && data.createdAt.size() >= 4 && data.createdAt.size() <= 64
+        && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
         && (!('attachmentDataUrl' in data) || (data.attachmentDataUrl is string && data.attachmentDataUrl.size() <= 600000))
         && (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 200));
     }
@@ -79,7 +84,7 @@ service cloud.firestore {
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 260
         && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
         && data.author is string && data.author.size() >= 1 && data.author.size() <= 140
-        && data.publishedAt is string && data.publishedAt.size() >= 4 && data.publishedAt.size() <= 32
+        && data.publishedAt is string && data.publishedAt.size() >= 1 && data.publishedAt.size() <= 32
         && data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 500
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 20000
         && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600000));
@@ -89,7 +94,7 @@ service cloud.firestore {
       return data.keys().hasAll(['title', 'date', 'time', 'location', 'wing', 'description'])
         && data.keys().hasOnly(['title', 'date', 'time', 'location', 'wing', 'description', 'imageUrl'])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
-        && data.date is string && data.date.size() >= 4 && data.date.size() <= 32
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
         && data.time is string && data.time.size() >= 1 && data.time.size() <= 40
         && data.location is string && data.location.size() >= 1 && data.location.size() <= 240
         && isValidWing(data.wing)
@@ -100,8 +105,8 @@ service cloud.firestore {
     function isValidFaq(data) {
       return data.keys().hasAll(['question', 'answer', 'sortOrder'])
         && data.keys().hasOnly(['question', 'answer', 'sortOrder'])
-        && data.question is string && data.question.size() >= 2 && data.question.size() <= 300
-        && data.answer is string && data.answer.size() >= 2 && data.answer.size() <= 3000
+        && data.question is string && data.question.size() >= 1 && data.question.size() <= 300
+        && data.answer is string && data.answer.size() >= 1 && data.answer.size() <= 3000
         && data.sortOrder is number;
     }
 
@@ -111,7 +116,7 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
         && data.designation is string && data.designation.size() >= 1 && data.designation.size() <= 120
         && isValidWing(data.wing)
-        && data.phone is string && data.phone.size() >= 4 && data.phone.size() <= 40
+        && data.phone is string && data.phone.size() >= 1 && data.phone.size() <= 40
         && (!('email' in data) || (data.email is string && data.email.size() <= 160))
         && data.sortOrder is number;
     }
@@ -119,12 +124,12 @@ service cloud.firestore {
     function isValidSettings(data) {
       return data.keys().hasAll(['phoneHelpline', 'whatsappNumber', 'whatsappChannelUrl', 'facebookPageUrl', 'officialEmail', 'domainName'])
         && data.keys().hasOnly(['phoneHelpline', 'whatsappNumber', 'whatsappChannelUrl', 'facebookPageUrl', 'officialEmail', 'domainName'])
-        && data.phoneHelpline is string && data.phoneHelpline.size() >= 4 && data.phoneHelpline.size() <= 40
-        && data.whatsappNumber is string && data.whatsappNumber.size() >= 4 && data.whatsappNumber.size() <= 40
-        && data.whatsappChannelUrl is string && data.whatsappChannelUrl.size() >= 4 && data.whatsappChannelUrl.size() <= 500
-        && data.facebookPageUrl is string && data.facebookPageUrl.size() >= 4 && data.facebookPageUrl.size() <= 500
-        && data.officialEmail is string && data.officialEmail.size() >= 4 && data.officialEmail.size() <= 160
-        && data.domainName is string && data.domainName.size() >= 4 && data.domainName.size() <= 160;
+        && data.phoneHelpline is string && data.phoneHelpline.size() >= 1 && data.phoneHelpline.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 1 && data.whatsappNumber.size() <= 40
+        && data.whatsappChannelUrl is string && data.whatsappChannelUrl.size() >= 1 && data.whatsappChannelUrl.size() <= 500
+        && data.facebookPageUrl is string && data.facebookPageUrl.size() >= 1 && data.facebookPageUrl.size() <= 500
+        && data.officialEmail is string && data.officialEmail.size() >= 1 && data.officialEmail.size() <= 160
+        && data.domainName is string && data.domainName.size() >= 1 && data.domainName.size() <= 160;
     }
 
     function isValidMembership(data) {
@@ -141,7 +146,7 @@ service cloud.firestore {
           'email', 'bloodGroup', 'signatureName', 'declarationAccepted',
           'cnicCopyDataUrl', 'photoDataUrl', 'submittedAt'
         ])
-        && data.applicationRef is string && data.applicationRef.size() >= 4 && data.applicationRef.size() <= 40
+        && data.applicationRef is string && data.applicationRef.size() >= 1 && data.applicationRef.size() <= 40
         && data.membershipNo is string && data.membershipNo.size() <= 20
         && data.status in ['pending', 'verified', 'rejected']
         && data.cnic is string && data.cnic.matches('^[0-9]{13}$')
@@ -150,19 +155,19 @@ service cloud.firestore {
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
         && data.fatherNameWithCaste is string && data.fatherNameWithCaste.size() >= 1 && data.fatherNameWithCaste.size() <= 160
         && data.designation is string && data.designation.size() >= 1 && data.designation.size() <= 160
-        && data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 32
-        && data.dateOfAppointment is string && data.dateOfAppointment.size() >= 4 && data.dateOfAppointment.size() <= 32
-        && data.departmentAddress is string && data.departmentAddress.size() >= 2 && data.departmentAddress.size() <= 500
-        && data.residentialAddress is string && data.residentialAddress.size() >= 2 && data.residentialAddress.size() <= 500
+        && data.dateOfBirth is string && data.dateOfBirth.size() >= 1 && data.dateOfBirth.size() <= 32
+        && data.dateOfAppointment is string && data.dateOfAppointment.size() >= 1 && data.dateOfAppointment.size() <= 32
+        && data.departmentAddress is string && data.departmentAddress.size() >= 1 && data.departmentAddress.size() <= 500
+        && data.residentialAddress is string && data.residentialAddress.size() >= 1 && data.residentialAddress.size() <= 500
         && (!('officePhone' in data) || (data.officePhone is string && data.officePhone.size() <= 40))
-        && data.mobileWhatsApp is string && data.mobileWhatsApp.size() >= 5 && data.mobileWhatsApp.size() <= 40
+        && data.mobileWhatsApp is string && data.mobileWhatsApp.size() >= 3 && data.mobileWhatsApp.size() <= 40
         && (!('email' in data) || (data.email is string && data.email.size() <= 160))
         && (!('bloodGroup' in data) || (data.bloodGroup is string && data.bloodGroup.size() <= 12))
         && data.signatureName is string && data.signatureName.size() >= 1 && data.signatureName.size() <= 160
         && data.declarationAccepted == true
         && (!('cnicCopyDataUrl' in data) || (data.cnicCopyDataUrl is string && data.cnicCopyDataUrl.size() <= 600000))
         && (!('photoDataUrl' in data) || (data.photoDataUrl is string && data.photoDataUrl.size() <= 600000))
-        && data.submittedAt is string && data.submittedAt.size() >= 4 && data.submittedAt.size() <= 64;
+        && data.submittedAt is string && data.submittedAt.size() >= 1 && data.submittedAt.size() <= 64;
     }
 
     // Public read collections (Admin writes only)
@@ -219,7 +224,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isValidId(settingId) && isAdmin() && isValidSettings(incoming());
       allow update: if isValidId(settingId) && isAdmin() && isValidSettings(incoming())
-        && incoming().diff(existing()).affectedKeys().hasOnly(['phoneHelpline', 'whatsappNumber', 'whatsappChannelUrl', 'facebookPageUrl', 'officialEmail', 'domainName']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['phoneHelpline', 'whatsappNumber', 'whatsappChannelUrl', 'facebookPageUrl', 'officialEmail', 'domainName', 'imgbbApiKey', 'updatedAt']);
       allow delete: if false;
     }
 
