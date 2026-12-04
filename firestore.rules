@@ -51,6 +51,16 @@ service cloud.firestore {
       return w in ['Pakistan Central', 'Sindh Provincial'];
     }
 
+    function isValidImageUrlList(urls) {
+      return urls is list
+        && urls.size() <= 5
+        && (urls.size() == 0 || (urls[0] is string && urls[0].size() <= 600000))
+        && (urls.size() <= 1 || (urls[1] is string && urls[1].size() <= 600000))
+        && (urls.size() <= 2 || (urls[2] is string && urls[2].size() <= 600000))
+        && (urls.size() <= 3 || (urls[3] is string && urls[3].size() <= 600000))
+        && (urls.size() <= 4 || (urls[4] is string && urls[4].size() <= 600000));
+    }
+
     function isValidNews(data) {
       return data.keys().hasAll(['headline', 'summary', 'wing', 'urgent', 'active', 'publishedAt'])
         && data.keys().hasOnly(['headline', 'summary', 'wing', 'urgent', 'active', 'publishedAt', 'createdAt'])
@@ -65,7 +75,7 @@ service cloud.firestore {
 
     function isValidCircular(data) {
       return data.keys().hasAll(['referenceNo', 'category', 'wing', 'issueDate', 'issuedBy', 'subject', 'body', 'createdAt'])
-        && data.keys().hasOnly(['referenceNo', 'category', 'wing', 'issueDate', 'issuedBy', 'subject', 'body', 'attachmentDataUrl', 'attachmentName', 'createdAt'])
+        && data.keys().hasOnly(['referenceNo', 'category', 'wing', 'issueDate', 'issuedBy', 'subject', 'body', 'attachmentDataUrl', 'attachmentName', 'attachmentUrls', 'createdAt'])
         && data.referenceNo is string && data.referenceNo.size() >= 1 && data.referenceNo.size() <= 120
         && data.category in ['Notification', 'Official Letter', 'Circular', 'Press Release']
         && isValidWing(data.wing)
@@ -75,31 +85,34 @@ service cloud.firestore {
         && data.body is string && data.body.size() >= 1 && data.body.size() <= 12000
         && data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64
         && (!('attachmentDataUrl' in data) || (data.attachmentDataUrl is string && data.attachmentDataUrl.size() <= 600000))
-        && (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 200));
+        && (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 200))
+        && (!('attachmentUrls' in data) || isValidImageUrlList(data.attachmentUrls));
     }
 
     function isValidBlog(data) {
       return data.keys().hasAll(['title', 'category', 'author', 'publishedAt', 'excerpt', 'content'])
-        && data.keys().hasOnly(['title', 'category', 'author', 'publishedAt', 'excerpt', 'content', 'imageUrl'])
+        && data.keys().hasOnly(['title', 'category', 'author', 'publishedAt', 'excerpt', 'content', 'imageUrl', 'imageUrls'])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 260
         && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
         && data.author is string && data.author.size() >= 1 && data.author.size() <= 140
         && data.publishedAt is string && data.publishedAt.size() >= 1 && data.publishedAt.size() <= 32
         && data.excerpt is string && data.excerpt.size() >= 1 && data.excerpt.size() <= 500
         && data.content is string && data.content.size() >= 1 && data.content.size() <= 20000
-        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600000));
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600000))
+        && (!('imageUrls' in data) || isValidImageUrlList(data.imageUrls));
     }
 
     function isValidEvent(data) {
       return data.keys().hasAll(['title', 'date', 'time', 'location', 'wing', 'description'])
-        && data.keys().hasOnly(['title', 'date', 'time', 'location', 'wing', 'description', 'imageUrl'])
+        && data.keys().hasOnly(['title', 'date', 'time', 'location', 'wing', 'description', 'imageUrl', 'imageUrls'])
         && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
         && data.date is string && data.date.size() >= 1 && data.date.size() <= 32
         && data.time is string && data.time.size() >= 1 && data.time.size() <= 40
         && data.location is string && data.location.size() >= 1 && data.location.size() <= 240
         && isValidWing(data.wing)
         && data.description is string && data.description.size() >= 1 && data.description.size() <= 3000
-        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600000));
+        && (!('imageUrl' in data) || (data.imageUrl is string && data.imageUrl.size() <= 600000))
+        && (!('imageUrls' in data) || isValidImageUrlList(data.imageUrls));
     }
 
     function isValidFaq(data) {
@@ -184,7 +197,7 @@ service cloud.firestore {
       allow create: if isValidId(circularId) && isAdmin() && isValidCircular(incoming());
       allow update: if isValidId(circularId) && isAdmin() && isValidCircular(incoming())
         && incoming().createdAt == existing().createdAt
-        && incoming().diff(existing()).affectedKeys().hasOnly(['referenceNo', 'category', 'wing', 'issueDate', 'issuedBy', 'subject', 'body', 'attachmentDataUrl', 'attachmentName']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['referenceNo', 'category', 'wing', 'issueDate', 'issuedBy', 'subject', 'body', 'attachmentDataUrl', 'attachmentName', 'attachmentUrls']);
       allow delete: if isValidId(circularId) && isAdmin();
     }
 
@@ -192,7 +205,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isValidId(blogId) && isAdmin() && isValidBlog(incoming());
       allow update: if isValidId(blogId) && isAdmin() && isValidBlog(incoming())
-        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'author', 'publishedAt', 'excerpt', 'content', 'imageUrl']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'author', 'publishedAt', 'excerpt', 'content', 'imageUrl', 'imageUrls']);
       allow delete: if isValidId(blogId) && isAdmin();
     }
 
@@ -200,7 +213,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if isValidId(eventId) && isAdmin() && isValidEvent(incoming());
       allow update: if isValidId(eventId) && isAdmin() && isValidEvent(incoming())
-        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'time', 'location', 'wing', 'description', 'imageUrl']);
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'date', 'time', 'location', 'wing', 'description', 'imageUrl', 'imageUrls']);
       allow delete: if isValidId(eventId) && isAdmin();
     }
 

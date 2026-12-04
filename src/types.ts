@@ -26,6 +26,7 @@ export interface OfficialCircular {
   body: string;
   attachmentDataUrl?: string;
   attachmentName?: string;
+  attachmentUrls?: string[];
   createdAt: string;
 }
 
@@ -38,6 +39,7 @@ export interface BlogPost {
   excerpt: string;
   content: string;
   imageUrl?: string;
+  imageUrls?: string[];
 }
 
 export interface OrganizationEvent {
@@ -49,6 +51,7 @@ export interface OrganizationEvent {
   wing: OrganizationWing;
   description: string;
   imageUrl?: string;
+  imageUrls?: string[];
 }
 
 export interface FaqItem {

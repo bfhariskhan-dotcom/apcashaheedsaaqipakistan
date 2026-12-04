@@ -123,8 +123,7 @@ export function OfficeBearerPortal({
   );
   const [circSubject, setCircSubject] = useState('');
   const [circBody, setCircBody] = useState('');
-  const [circAttachment, setCircAttachment] = useState<string | undefined>(undefined);
-  const [circAttachmentName, setCircAttachmentName] = useState<string | undefined>(undefined);
+  const [circAttachments, setCircAttachments] = useState<Array<{ url: string; name: string }>>([]);
   const [circSubmitting, setCircSubmitting] = useState(false);
 
   // Blog state
@@ -133,7 +132,7 @@ export function OfficeBearerPortal({
   const [blogAuthor, setBlogAuthor] = useState('Provincial Secretariat, APCA Sindh');
   const [blogExcerpt, setBlogExcerpt] = useState('');
   const [blogContent, setBlogContent] = useState('');
-  const [blogImageUrl, setBlogImageUrl] = useState<string | undefined>(undefined);
+  const [blogImages, setBlogImages] = useState<string[]>([]);
   const [blogSubmitting, setBlogSubmitting] = useState(false);
 
   // Event state
@@ -143,7 +142,7 @@ export function OfficeBearerPortal({
   const [eventLocation, setEventLocation] = useState('');
   const [eventWing, setEventWing] = useState<OrganizationWing>('Sindh Provincial');
   const [eventDescription, setEventDescription] = useState('');
-  const [eventImageUrl, setEventImageUrl] = useState<string | undefined>(undefined);
+  const [eventImages, setEventImages] = useState<string[]>([]);
   const [eventSubmitting, setEventSubmitting] = useState(false);
 
   // Website Settings state
@@ -232,27 +231,41 @@ export function OfficeBearerPortal({
     setPortalError(null);
   };
 
-  const handleUploadImage = async (
+  const handleUploadMultipleImages = async (
     e: ChangeEvent<HTMLInputElement>,
-    onDone: (url: string, fileName: string) => void
+    currentCount: number,
+    onDone: (uploaded: Array<{ url: string; fileName: string }>) => void
   ) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const fileList = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (fileList.length === 0) return;
+    const remainingSlots = Math.max(0, 5 - currentCount);
+    const filesToUpload = fileList.slice(0, remainingSlots);
+    if (filesToUpload.length === 0) {
+      setPortalError('Maximum 5 images allowed per item.');
+      return;
+    }
     setUploadingImage(true);
     setPortalError(null);
     try {
-      const result = await uploadImageAsset(file, {
-        maxWidth: 1400,
-        quality: 0.84,
-      });
-      onDone(result.url, file.name);
+      const uploaded: Array<{ url: string; fileName: string }> = [];
+      let imgbbCount = 0;
+      for (const file of filesToUpload) {
+        const result = await uploadImageAsset(file, {
+          maxWidth: 1400,
+          quality: 0.84,
+        });
+        uploaded.push({ url: result.url, fileName: file.name });
+        if (result.provider === 'imgbb') imgbbCount += 1;
+      }
+      onDone(uploaded);
       setPortalFeedback(
-        result.provider === 'imgbb'
-          ? 'Image uploaded to ImgBB successfully.'
-          : 'Image compressed and attached.'
+        imgbbCount === uploaded.length
+          ? `${uploaded.length} image(s) uploaded to ImgBB successfully.`
+          : `${uploaded.length} image(s) compressed and attached.`
       );
     } catch {
-      setPortalError('Image upload failed. Please choose a JPG or PNG image.');
+      setPortalError('Image upload failed. Please choose JPG or PNG images.');
     } finally {
       setUploadingImage(false);
     }
@@ -314,6 +327,7 @@ export function OfficeBearerPortal({
     setPortalFeedback(null);
     setPortalError(null);
     try {
+      const urls = circAttachments.map((a) => a.url);
       await createCircularInFirestore({
         referenceNo:
           circRefNo.trim() ||
@@ -324,15 +338,15 @@ export function OfficeBearerPortal({
         issuedBy: circIssuedBy,
         subject: circSubject,
         body: circBody,
-        attachmentDataUrl: circAttachment,
-        attachmentName: circAttachmentName,
+        attachmentDataUrl: urls[0],
+        attachmentName: circAttachments.map((a) => a.name).join(', ').slice(0, 200) || undefined,
+        attachmentUrls: urls.length > 0 ? urls : undefined,
         createdAt: new Date().toISOString(),
       });
       setCircRefNo('');
       setCircSubject('');
       setCircBody('');
-      setCircAttachment(undefined);
-      setCircAttachmentName(undefined);
+      setCircAttachments([]);
       setPortalFeedback('Official document published.');
       await onRefreshPublicData();
     } catch (err) {
@@ -368,12 +382,13 @@ export function OfficeBearerPortal({
         publishedAt: new Date().toISOString().slice(0, 10),
         excerpt: blogExcerpt.trim() || blogContent.trim().slice(0, 180),
         content: blogContent,
-        imageUrl: blogImageUrl,
+        imageUrl: blogImages[0],
+        imageUrls: blogImages.length > 0 ? blogImages : undefined,
       });
       setBlogTitle('');
       setBlogExcerpt('');
       setBlogContent('');
-      setBlogImageUrl(undefined);
+      setBlogImages([]);
       setPortalFeedback('Blog article published.');
       await onRefreshPublicData();
     } catch (err) {
@@ -409,12 +424,13 @@ export function OfficeBearerPortal({
         location: eventLocation.trim(),
         wing: eventWing,
         description: eventDescription.trim() || eventTitle.trim(),
-        imageUrl: eventImageUrl,
+        imageUrl: eventImages[0],
+        imageUrls: eventImages.length > 0 ? eventImages : undefined,
       });
       setEventTitle('');
       setEventLocation('');
       setEventDescription('');
-      setEventImageUrl(undefined);
+      setEventImages([]);
       setPortalFeedback('Upcoming event published.');
       await onRefreshPublicData();
     } catch (err) {
@@ -1018,29 +1034,61 @@ export function OfficeBearerPortal({
                       className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
                     />
                   </div>
-                  <div>
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
-                      <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
-                      <span>
-                        {uploadingImage
-                          ? 'Uploading...'
-                          : circAttachmentName
-                            ? `Attached: ${circAttachmentName}`
-                            : 'Attach Scanned Letter (ImgBB)'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage}
-                        onChange={(e) =>
-                          handleUploadImage(e, (url, fileName) => {
-                            setCircAttachment(url);
-                            setCircAttachmentName(fileName);
-                          })
-                        }
-                        className="sr-only"
-                      />
-                    </label>
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                        <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
+                        <span>
+                          {uploadingImage
+                            ? 'Uploading...'
+                            : circAttachments.length > 0
+                              ? `Add More Images (${circAttachments.length}/5)`
+                              : 'Attach Images (Up to 5 · ImgBB)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={uploadingImage || circAttachments.length >= 5}
+                          onChange={(e) =>
+                            handleUploadMultipleImages(e, circAttachments.length, (uploaded) => {
+                              setCircAttachments((prev) =>
+                                [...prev, ...uploaded.map((u) => ({ url: u.url, name: u.fileName }))].slice(0, 5)
+                              );
+                            })
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+                      <span className="text-[11px] text-stone-500">Multi-select supported</span>
+                    </div>
+
+                    {circAttachments.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                        {circAttachments.map((att, idx) => (
+                          <div
+                            key={`${att.url}-${idx}`}
+                            className="relative group rounded-md border border-stone-300 bg-white p-1"
+                          >
+                            <img
+                              src={att.url}
+                              alt={att.name || `Attachment ${idx + 1}`}
+                              className="h-16 w-full rounded object-cover"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove attachment ${idx + 1}`}
+                              onClick={() =>
+                                setCircAttachments((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="absolute -top-1.5 -right-1.5 rounded-full bg-[#991B1B] p-0.5 text-white shadow hover:bg-red-800"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   <button
                     type="submit"
@@ -1146,34 +1194,60 @@ export function OfficeBearerPortal({
                       className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
-                      <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
-                      <span>
-                        {uploadingImage
-                          ? 'Uploading...'
-                          : blogImageUrl
-                            ? 'Change Cover Image'
-                            : 'Upload Cover Photo (ImgBB)'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage}
-                        onChange={(e) =>
-                          handleUploadImage(e, (url) => {
-                            setBlogImageUrl(url);
-                          })
-                        }
-                        className="sr-only"
-                      />
-                    </label>
-                    {blogImageUrl && (
-                      <img
-                        src={blogImageUrl}
-                        alt="Blog preview"
-                        className="h-10 w-14 rounded border border-stone-300 object-cover"
-                      />
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                        <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
+                        <span>
+                          {uploadingImage
+                            ? 'Uploading...'
+                            : blogImages.length > 0
+                              ? `Add More Photos (${blogImages.length}/5)`
+                              : 'Upload Photos (Up to 5 · ImgBB)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={uploadingImage || blogImages.length >= 5}
+                          onChange={(e) =>
+                            handleUploadMultipleImages(e, blogImages.length, (uploaded) => {
+                              setBlogImages((prev) =>
+                                [...prev, ...uploaded.map((u) => u.url)].slice(0, 5)
+                              );
+                            })
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+                      <span className="text-[11px] text-stone-500">Multi-select supported</span>
+                    </div>
+
+                    {blogImages.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                        {blogImages.map((url, idx) => (
+                          <div
+                            key={`${url}-${idx}`}
+                            className="relative rounded-md border border-stone-300 bg-white p-1"
+                          >
+                            <img
+                              src={url}
+                              alt={`Blog image ${idx + 1}`}
+                              className="h-16 w-full rounded object-cover"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove blog photo ${idx + 1}`}
+                              onClick={() =>
+                                setBlogImages((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="absolute -top-1.5 -right-1.5 rounded-full bg-[#991B1B] p-0.5 text-white shadow hover:bg-red-800"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                   <button
@@ -1304,34 +1378,60 @@ export function OfficeBearerPortal({
                       className="mt-1 w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-xs"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
-                      <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
-                      <span>
-                        {uploadingImage
-                          ? 'Uploading...'
-                          : eventImageUrl
-                            ? 'Change Banner'
-                            : 'Upload Event Photo (ImgBB)'}
-                      </span>
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage}
-                        onChange={(e) =>
-                          handleUploadImage(e, (url) => {
-                            setEventImageUrl(url);
-                          })
-                        }
-                        className="sr-only"
-                      />
-                    </label>
-                    {eventImageUrl && (
-                      <img
-                        src={eventImageUrl}
-                        alt="Event preview"
-                        className="h-10 w-14 rounded border border-stone-300 object-cover"
-                      />
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50">
+                        <Upload className="h-3.5 w-3.5 text-[#0F5132]" />
+                        <span>
+                          {uploadingImage
+                            ? 'Uploading...'
+                            : eventImages.length > 0
+                              ? `Add More Photos (${eventImages.length}/5)`
+                              : 'Upload Event Photos (Up to 5 · ImgBB)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={uploadingImage || eventImages.length >= 5}
+                          onChange={(e) =>
+                            handleUploadMultipleImages(e, eventImages.length, (uploaded) => {
+                              setEventImages((prev) =>
+                                [...prev, ...uploaded.map((u) => u.url)].slice(0, 5)
+                              );
+                            })
+                          }
+                          className="sr-only"
+                        />
+                      </label>
+                      <span className="text-[11px] text-stone-500">Multi-select supported</span>
+                    </div>
+
+                    {eventImages.length > 0 && (
+                      <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                        {eventImages.map((url, idx) => (
+                          <div
+                            key={`${url}-${idx}`}
+                            className="relative rounded-md border border-stone-300 bg-white p-1"
+                          >
+                            <img
+                              src={url}
+                              alt={`Event image ${idx + 1}`}
+                              className="h-16 w-full rounded object-cover"
+                            />
+                            <button
+                              type="button"
+                              aria-label={`Remove event photo ${idx + 1}`}
+                              onClick={() =>
+                                setEventImages((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="absolute -top-1.5 -right-1.5 rounded-full bg-[#991B1B] p-0.5 text-white shadow hover:bg-red-800"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
                   <button

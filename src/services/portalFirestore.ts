@@ -208,6 +208,9 @@ export async function createCircularInFirestore(
 ): Promise<OfficialCircular> {
   const id = makeDocId('circ');
   const today = new Date().toISOString().slice(0, 10);
+  const urls = (item.attachmentUrls || (item.attachmentDataUrl ? [item.attachmentDataUrl] : []))
+    .map((u) => u.slice(0, 600000))
+    .slice(0, 5);
   const payload: Record<string, unknown> = {
     referenceNo: (item.referenceNo.trim() || `APCA/SS/${today}`).slice(0, 120),
     category: item.category,
@@ -218,8 +221,11 @@ export async function createCircularInFirestore(
     body: item.body.trim().slice(0, 12000),
     createdAt: item.createdAt || new Date().toISOString(),
   };
-  if (item.attachmentDataUrl) {
-    payload.attachmentDataUrl = item.attachmentDataUrl.slice(0, 600000);
+  if (urls.length > 0) {
+    payload.attachmentDataUrl = urls[0];
+  }
+  if (urls.length > 1) {
+    payload.attachmentUrls = urls;
   }
   if (item.attachmentName) {
     payload.attachmentName = item.attachmentName.slice(0, 200);
@@ -244,6 +250,9 @@ export async function deleteCircularInFirestore(id: string): Promise<void> {
 export async function createBlogInFirestore(item: Omit<BlogPost, 'id'>): Promise<BlogPost> {
   const id = makeDocId('blog');
   const content = item.content.trim().slice(0, 20000);
+  const urls = (item.imageUrls || (item.imageUrl ? [item.imageUrl] : []))
+    .map((u) => u.slice(0, 600000))
+    .slice(0, 5);
   const payload: Record<string, unknown> = {
     title: item.title.trim().slice(0, 260),
     category: (item.category.trim() || 'Organization Update').slice(0, 80),
@@ -252,8 +261,11 @@ export async function createBlogInFirestore(item: Omit<BlogPost, 'id'>): Promise
     excerpt: (item.excerpt.trim() || content.slice(0, 180)).slice(0, 500),
     content,
   };
-  if (item.imageUrl) {
-    payload.imageUrl = item.imageUrl.slice(0, 600000);
+  if (urls.length > 0) {
+    payload.imageUrl = urls[0];
+  }
+  if (urls.length > 1) {
+    payload.imageUrls = urls;
   }
   try {
     await setDoc(doc(db, 'blogs', id), payload);
@@ -277,6 +289,9 @@ export async function createEventInFirestore(
 ): Promise<OrganizationEvent> {
   const id = makeDocId('evt');
   const title = item.title.trim().slice(0, 240);
+  const urls = (item.imageUrls || (item.imageUrl ? [item.imageUrl] : []))
+    .map((u) => u.slice(0, 600000))
+    .slice(0, 5);
   const payload: Record<string, unknown> = {
     title,
     date: (item.date.trim() || new Date().toISOString().slice(0, 10)).slice(0, 32),
@@ -285,8 +300,11 @@ export async function createEventInFirestore(
     wing: item.wing,
     description: (item.description.trim() || title).slice(0, 3000),
   };
-  if (item.imageUrl) {
-    payload.imageUrl = item.imageUrl.slice(0, 600000);
+  if (urls.length > 0) {
+    payload.imageUrl = urls[0];
+  }
+  if (urls.length > 1) {
+    payload.imageUrls = urls;
   }
   try {
     await setDoc(doc(db, 'events', id), payload);

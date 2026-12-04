@@ -32,6 +32,7 @@
         "body": { "type": "string", "minLength": 1, "maxLength": 12000 },
         "attachmentDataUrl": { "type": "string", "maxLength": 600000 },
         "attachmentName": { "type": "string", "maxLength": 200 },
+        "attachmentUrls": { "type": "array", "description": "Up to 5 attached letter/circular image URLs" },
         "createdAt": { "type": "string", "minLength": 4, "maxLength": 64 }
       },
       "required": ["referenceNo", "category", "wing", "issueDate", "issuedBy", "subject", "body", "createdAt"]
@@ -47,7 +48,8 @@
         "publishedAt": { "type": "string", "minLength": 4, "maxLength": 32 },
         "excerpt": { "type": "string", "minLength": 1, "maxLength": 500 },
         "content": { "type": "string", "minLength": 1, "maxLength": 20000 },
-        "imageUrl": { "type": "string", "maxLength": 600000 }
+        "imageUrl": { "type": "string", "maxLength": 600000 },
+        "imageUrls": { "type": "array", "description": "Up to 5 blog gallery image URLs" }
       },
       "required": ["title", "category", "author", "publishedAt", "excerpt", "content"]
     },
@@ -62,7 +64,8 @@
         "location": { "type": "string", "minLength": 1, "maxLength": 240 },
         "wing": { "type": "string", "enum": ["Pakistan Central", "Sindh Provincial"] },
         "description": { "type": "string", "minLength": 1, "maxLength": 3000 },
-        "imageUrl": { "type": "string", "maxLength": 600000 }
+        "imageUrl": { "type": "string", "maxLength": 600000 },
+        "imageUrls": { "type": "array", "description": "Up to 5 event gallery image URLs" }
       },
       "required": ["title", "date", "time", "location", "wing", "description"]
     },
