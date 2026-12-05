@@ -67,9 +67,9 @@ export const DEFAULT_FAQS: FaqItem[] = [
   },
   {
     id: 'faq-002',
-    question: 'Who can join APCA Shaheed Saaqi?',
+    question: 'Who can join APCA Shaheed Saaqi Pakistan?',
     answer:
-      'Serving government clerical and ministerial staff (Junior Clerks, Senior Clerks, Assistants, and allied cadres) across Sindh and Pakistan are eligible.',
+      'Serving government clerical and ministerial staff (Junior Clerks, Senior Clerks, Assistants, and allied cadres) across Pakistan are eligible.',
     sortOrder: 2,
   },
   {
@@ -91,9 +91,9 @@ export const DEFAULT_FAQS: FaqItem[] = [
 export const DEFAULT_NEWS: BreakingNewsItem[] = [
   {
     id: 'news-001',
-    headline: 'Online Membership Registration Open Across All Districts of Sindh & Pakistan',
+    headline: 'Online Membership Registration Open Across All Districts of Pakistan',
     summary:
-      'Government clerical employees across Sindh and federal/provincial departments may now submit their official APCA Shaheed Saaqi Membership Form online with CNIC copy and photograph.',
+      'Government clerical employees across federal and provincial departments may now submit their official APCA Shaheed Saaqi Pakistan Membership Form online with CNIC copy and photograph.',
     wing: 'Pakistan Central',
     urgent: true,
     active: true,
@@ -101,10 +101,10 @@ export const DEFAULT_NEWS: BreakingNewsItem[] = [
   },
   {
     id: 'news-002',
-    headline: 'Sindh Provincial Secretariat Meeting on Time-Scale Promotion & Upgradation Charter',
+    headline: 'Central Secretariat Meeting on Time-Scale Promotion & Upgradation Charter',
     summary:
-      'District Presidents and General Secretaries of APCA Shaheed Saaqi Sindh are requested to submit departmental seniority & upgradation grievances to the Provincial Secretariat.',
-    wing: 'Sindh Provincial',
+      'District Presidents and General Secretaries of APCA Shaheed Saaqi Pakistan are requested to submit departmental seniority & upgradation grievances to the Secretariat.',
+    wing: 'Pakistan Central',
     urgent: true,
     active: true,
     publishedAt: '2026-11-28',
@@ -128,16 +128,16 @@ export const DEFAULT_CIRCULARS: OfficialCircular[] = [
     category: 'Notification',
     wing: 'Sindh Provincial',
     issueDate: '2026-12-01',
-    issuedBy: 'Provincial Secretariat, APCA Shaheed Saaqi Sindh',
+    issuedBy: 'Central Secretariat, APCA Shaheed Saaqi Pakistan',
     subject: 'Digital Membership Drive & Issuance of Verified Association Cards (2026–2027)',
-    body: `In continuation of the Central Executive Council resolution, all District Units of All Pakistan Clerks Association (APCA) Shaheed Saaqi Sindh are hereby informed that the digital membership registration portal is now active at www.apcashaheedsaaqipakistan.com.
+    body: `In continuation of the Central Executive Council resolution, all District Units of All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan are hereby informed that the digital membership registration portal is now active at www.apcashaheedsaaqipakistan.com.
 
 All willing clerical personnel serving in Provincial and Federal departments are advised to:
 1. Complete the official Membership Form online using accurate CNIC (13 digits), Date of Appointment, and Posting Address.
 2. Attach a clear copy of their valid National Identity Card (CNIC) and recent passport-size photograph.
 3. Retain the printed/generated Membership Form copy bearing your Application Reference for verification by the District President / Secretary General.
 
-For coordination and verification inquiries, contact the Provincial Secretariat Helpline at 03313401806 or email apcashahedsaqisindh@gmail.com.`,
+For coordination and verification inquiries, contact the Secretariat Helpline at 03313401806 or email apcashahedsaqisindh@gmail.com.`,
     createdAt: '2026-12-01T09:00:00.000Z',
   },
   {
@@ -165,14 +165,14 @@ All District Committees are directed to compile verified department-wise dossier
     category: 'Circular',
     wing: 'Sindh Provincial',
     issueDate: '2026-11-12',
-    issuedBy: 'Office of the Secretary General, APCA Shaheed Saaqi Sindh',
+    issuedBy: 'Office of the Secretary General, APCA Shaheed Saaqi Pakistan',
     subject: 'Instructions for District Units Regarding Legal Aid & Service Tribunal Facilitation',
-    body: `All District Presidents and General Secretaries across Sindh are notified that a dedicated Legal & Service Matters Desk has been activated to assist verified members facing unlawful transfers, delayed time-scale promotions, or pension stoppages.
+    body: `All District Presidents and General Secretaries across Pakistan are notified that a dedicated Legal & Service Matters Desk has been activated to assist verified members facing unlawful transfers, delayed time-scale promotions, or pension stoppages.
 
 Affected members must submit:
 - Copy of Service Book / Appointment Order
 - Copy of APCA Shaheed Saaqi Membership Form / Membership Number
-- Written statement addressed to the Provincial Secretariat
+- Written statement addressed to the Secretariat
 
 Submissions may be sent via WhatsApp at 03313401806 or emailed to apcashahedsaqisindh@gmail.com.`,
     createdAt: '2026-11-12T08:15:00.000Z',
@@ -184,21 +184,21 @@ export const DEFAULT_BLOGS: BlogPost[] = [
     id: 'blog-001',
     title: 'Three Decades of Clerical Unity: Understanding Our Recognition Under Article 17(1)',
     category: 'Institutional History',
-    author: 'Central Editorial Desk, APCA Shaheed Saaqi',
+    author: 'Central Editorial Desk, APCA Shaheed Saaqi Pakistan',
     publishedAt: '2026-11-30',
     excerpt:
       'How the 1974 Cabinet Secretariat recognition letter established a lasting constitutional foundation for ministerial employees across Pakistan.',
-    content: `For more than thirty years, the All Pakistan Clerks Association (APCA) Shaheed Saaqi has stood as an organized, peaceful, and constitutionally grounded platform for clerical staff across federal and provincial departments.
+    content: `For more than thirty years, the All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan has stood as an organized, peaceful, and constitutionally grounded platform for clerical staff across federal and provincial departments.
 
-Rooted in Article 17 (1) of the Constitution of the Islamic Republic of Pakistan and officially recognized by the Cabinet Secretariat Establishment Division vide Letter No. 17/7/75-F-I dated 09-04-1974, the association has bridged district offices across Sindh and Pakistan.
+Rooted in Article 17 (1) of the Constitution of the Islamic Republic of Pakistan and officially recognized by the Cabinet Secretariat Establishment Division vide Letter No. 17/7/75-F-I dated 09-04-1974, the association has bridged district offices across Pakistan.
 
 Through changing administrative structures and economic pressures, our core mandate remains constant: protecting seniority rights, securing timely Departmental Promotion Committees (DPCs), defending pension benefits, and ensuring dignified working conditions for every Junior Clerk, Senior Clerk, and Assistant.`,
   },
   {
     id: 'blog-002',
-    title: 'Time-Scale Promotion & Pay Parity: A Practical Guide for Sindh Government Clerks',
+    title: 'Time-Scale Promotion & Pay Parity: A Practical Guide for Government Clerks',
     category: 'Service Rules',
-    author: 'Provincial Legal & Service Cell',
+    author: 'Central Legal & Service Cell',
     publishedAt: '2026-11-18',
     excerpt:
       'Key documentation every clerical employee should maintain in their Service Book to avoid promotion delays and pay-scale anomalies.',
@@ -209,13 +209,13 @@ To safeguard your service progression:
 2. Confirm that your date of appointment and departmental seniority number are accurately updated in the district seniority list.
 3. Retain a verified APCA Shaheed Saaqi Membership Number so your District Unit can represent your case before the Departmental Promotion Committee or Service Tribunal when required.
 
-Members needing assistance with service documentation may reach our Provincial Helpline at 03313401806.`,
+Members needing assistance with service documentation may reach our Helpline at 03313401806.`,
   },
   {
     id: 'blog-003',
     title: 'Digitizing District Records: Why Verified CNIC Membership Matters in 2026',
     category: 'Organization Update',
-    author: 'Sindh Provincial Secretariat',
+    author: 'Central Secretariat, APCA Shaheed Saaqi Pakistan',
     publishedAt: '2026-11-05',
     excerpt:
       'Transitioning from manual paper registers to verifiable digital forms makes district coordination and welfare support faster.',

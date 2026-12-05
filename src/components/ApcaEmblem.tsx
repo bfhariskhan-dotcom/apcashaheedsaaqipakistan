@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 export const APCA_EMBLEM_URL =
-  'https://i.postimg.cc/J7Gpj3pz/All-Pakistan-Clerks-Association-Emblem.png';
+  'https://i.postimg.cc/d1y1nhGH/Whats-App-Image-2026-12-04-at-6-42-12-PM.jpg';
 
 interface ApcaEmblemProps {
   size?: 'xs' | 'header' | 'sm' | 'md' | 'lg' | 'xl';
@@ -9,12 +9,12 @@ interface ApcaEmblemProps {
 }
 
 const SIZE_CLASSES: Record<NonNullable<ApcaEmblemProps['size']>, string> = {
-  xs: 'w-10 h-10',
-  header: 'w-14 h-14 sm:w-16 sm:h-16',
-  sm: 'w-14 h-14',
-  md: 'w-20 h-20',
-  lg: 'w-36 h-36 sm:w-44 sm:h-44',
-  xl: 'w-48 h-48 sm:w-56 sm:h-56',
+  xs: 'w-11 aspect-[6/5]',
+  header: 'w-16 sm:w-18 aspect-[6/5]',
+  sm: 'w-16 aspect-[6/5]',
+  md: 'w-24 aspect-[6/5]',
+  lg: 'w-40 sm:w-48 aspect-[6/5]',
+  xl: 'w-52 sm:w-60 aspect-[6/5]',
 };
 
 export function ApcaEmblem({ size = 'lg', className = '' }: ApcaEmblemProps) {
@@ -23,9 +23,9 @@ export function ApcaEmblem({ size = 'lg', className = '' }: ApcaEmblemProps) {
   if (imgFailed) {
     return (
       <div
-        className={`${SIZE_CLASSES[size]} ${className} flex items-center justify-center rounded-full border border-[#0F5132]/25 bg-white p-1.5 shrink-0`}
+        className={`${SIZE_CLASSES[size]} ${className} flex items-center justify-center rounded-md border border-[#0F5132]/25 bg-[#EDEFEE] p-1.5 shrink-0`}
         role="img"
-        aria-label="All Pakistan Clerks Association (APCA) Shaheed Saaqi Emblem"
+        aria-label="All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan Emblem"
       >
         <svg viewBox="0 0 200 200" className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
           <circle cx="100" cy="100" r="94" fill="#FFFFFF" stroke="#0F5132" strokeWidth="4" />
@@ -62,12 +62,16 @@ export function ApcaEmblem({ size = 'lg', className = '' }: ApcaEmblemProps) {
   }
 
   return (
-    <img
-      src={APCA_EMBLEM_URL}
-      alt="All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan Official Emblem"
-      referrerPolicy="no-referrer"
-      onError={() => setImgFailed(true)}
-      className={`${SIZE_CLASSES[size]} ${className} object-contain select-none shrink-0`}
-    />
+    <div
+      className={`${SIZE_CLASSES[size]} ${className} overflow-hidden rounded-md bg-[#EDEFEE] ring-1 ring-stone-300/70 shadow-xs shrink-0 flex items-center justify-center`}
+    >
+      <img
+        src={APCA_EMBLEM_URL}
+        alt="All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan Official Emblem"
+        referrerPolicy="no-referrer"
+        onError={() => setImgFailed(true)}
+        className="h-full w-full object-cover object-[50%_38%] origin-[50%_40%] scale-[1.10] select-none"
+      />
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "APCA Shaheed Saaqi Pakistan",
-  "description": "Official portal of All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan & Sindh — breaking news, official circulars, notifications, and digital membership registration.",
+  "description": "Official portal of All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan — breaking news, official circulars, notifications, and digital membership registration.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

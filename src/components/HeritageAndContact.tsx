@@ -29,7 +29,7 @@ export function HeritageAndContact({
   return (
     <>
       {/* 30+ Years Heritage Section */}
-      <section id="heritage" className="no-print border-b border-stone-200 bg-[#F9FAF8]">
+      <section id="heritage" className="no-print border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
             <RevealBlock className="lg:col-span-5 space-y-3.5 min-w-0">
@@ -44,8 +44,8 @@ export function HeritageAndContact({
               </h2>
               <p className="text-xs sm:text-sm leading-relaxed text-stone-700">
                 For more than three decades, All Pakistan Clerks Association (APCA) Shaheed Saaqi
-                has served as a disciplined, constitutionally recognized voice for government clerks
-                across Sindh and Pakistan.
+                Pakistan has served as a disciplined, constitutionally recognized voice for
+                government clerks across Pakistan.
               </p>
               <div className="overflow-hidden rounded-lg border border-stone-200 bg-white">
                 <SiteImage
@@ -130,7 +130,7 @@ export function HeritageAndContact({
       </section>
 
       {/* Central & Provincial Leadership + Contact & Official Channels */}
-      <section id="contact" className="no-print border-b border-stone-200 bg-white">
+      <section id="contact" className="no-print border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14 space-y-10">
           {/* Leadership Directory */}
           {officeBearers.length > 0 && (
@@ -139,13 +139,13 @@ export function HeritageAndContact({
                 <div className="space-y-1">
                   <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#0F5132] uppercase flex items-center gap-1.5">
                     <Users className="h-3.5 w-3.5" />
-                    <span>Central &amp; Provincial Leadership</span>
+                    <span>Central &amp; Assembly Leadership</span>
                   </p>
                   <h2
                     className="font-display text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"
                     style={{ textWrap: 'balance' }}
                   >
-                    Pakistan &amp; Sindh Office Bearers
+                    APCA Shaheed Saaqi Pakistan Office Bearers
                   </h2>
                 </div>
 
@@ -153,7 +153,7 @@ export function HeritageAndContact({
                   {officeBearers.map((leader) => (
                     <div
                       key={leader.id}
-                      className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 flex flex-col justify-between gap-2.5"
+                      className="rounded-lg border border-stone-300/80 bg-white p-4 flex flex-col justify-between gap-2.5"
                     >
                       <div>
                         <p className="text-[11px] font-semibold text-[#0F5132]">{leader.wing}</p>
@@ -179,7 +179,7 @@ export function HeritageAndContact({
           )}
 
           <RevealBlock delay={0.04}>
-            <div className="grid grid-cols-1 gap-6 border-t border-stone-200 pt-8 lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div className="grid grid-cols-1 gap-6 border-t border-stone-300/80 pt-8 lg:grid-cols-12 lg:items-center lg:gap-8">
               <div className="lg:col-span-4 space-y-2 min-w-0">
                 <p className="text-[11px] sm:text-xs font-semibold tracking-wider text-[#0F5132] uppercase">
                   Secretariat Directory
@@ -191,15 +191,15 @@ export function HeritageAndContact({
                   Official Contact &amp; Channels
                 </h2>
                 <p className="text-xs sm:text-sm leading-relaxed text-stone-600">
-                  Reach APCA Shaheed Saaqi Sindh &amp; Pakistan directly via WhatsApp, WhatsApp
-                  Channel, email, or Facebook.
+                  Reach APCA Shaheed Saaqi Pakistan directly via WhatsApp, WhatsApp Channel, email,
+                  or Facebook.
                 </p>
               </div>
 
               <div className="lg:col-span-8 grid grid-cols-1 gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 min-w-0">
                 <a
                   href={telHref}
-                  className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
+                  className="flex items-start gap-3 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
                 >
                   <Phone className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
@@ -214,7 +214,7 @@ export function HeritageAndContact({
                   href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
+                  className="flex items-start gap-3 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
                 >
                   <MessageCircle className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
@@ -229,7 +229,7 @@ export function HeritageAndContact({
                   href={siteSettings.whatsappChannelUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
+                  className="flex items-start gap-3 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
                 >
                   <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
@@ -242,7 +242,7 @@ export function HeritageAndContact({
 
                 <a
                   href={`mailto:${siteSettings.officialEmail}`}
-                  className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors sm:col-span-2 lg:col-span-2 min-w-0"
+                  className="flex items-start gap-3 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors sm:col-span-2 lg:col-span-2 min-w-0"
                 >
                   <Mail className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
@@ -257,7 +257,7 @@ export function HeritageAndContact({
                   href={siteSettings.facebookPageUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-start gap-3 rounded-lg border border-stone-200 bg-[#F9FAF8] p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
+                  className="flex items-start gap-3 rounded-lg border border-stone-300/80 bg-white p-3.5 sm:p-4 hover:border-[#0F5132]/50 transition-colors min-w-0"
                 >
                   <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5 text-[#0F5132] shrink-0 mt-0.5" />
                   <div className="min-w-0">
@@ -289,7 +289,7 @@ export function SiteFooter({ siteSettings, onNavigatePage, onOpenPortal }: SiteF
   return (
     <>
       {/* Clean Light-Theme A-to-Z Institutional Footer */}
-      <footer className="no-print border-t border-stone-200 bg-[#F3F5F2] text-stone-700">
+      <footer className="no-print border-t border-stone-300/80 bg-[#E4E7E6] text-stone-700">
         <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:py-12">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-12">
             {/* Column 1: Organization Identity */}
@@ -301,7 +301,7 @@ export function SiteFooter({ siteSettings, onNavigatePage, onOpenPortal }: SiteF
                     APCA Shaheed Saaqi Pakistan
                   </p>
                   <p className="text-[11px] sm:text-xs text-stone-600">
-                    Sindh Provincial &amp; Central Units
+                    All Pakistan Central &amp; Assembly Units
                   </p>
                 </div>
               </div>

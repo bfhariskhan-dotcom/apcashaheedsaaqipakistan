@@ -60,7 +60,7 @@ export function CircularsBoard({ circulars, loading }: CircularsBoardProps) {
   const activeAttachments = activeCircular ? getCircularImages(activeCircular) : [];
 
   return (
-    <section id="circulars" className="border-b border-stone-200 bg-[#F9FAF8]">
+    <section id="circulars" className="border-b border-stone-300/80 bg-[#EDEFEE]">
       <div className="no-print mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
         <RevealBlock>
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
@@ -75,8 +75,8 @@ export function CircularsBoard({ circulars, loading }: CircularsBoardProps) {
                 Letters, Notifications &amp; Circulars
               </h2>
               <p className="hidden sm:block text-sm leading-relaxed text-stone-600">
-                Read official notifications, letters, and provincial circulars issued by APCA
-                Shaheed Saaqi.
+                Read official notifications, letters, and circulars issued by APCA Shaheed Saaqi
+                Pakistan.
               </p>
             </div>
 
@@ -198,7 +198,7 @@ export function CircularsBoard({ circulars, loading }: CircularsBoardProps) {
                       <button
                         type="button"
                         onClick={() => setActiveCircular(item)}
-                        className="rounded border border-[#0F5132]/30 bg-[#F9FAF8] px-2.5 py-1 text-xs font-semibold text-[#0F5132] hover:bg-[#0F5132] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                        className="rounded border border-[#0F5132]/30 bg-[#EDEFEE] px-2.5 py-1 text-xs font-semibold text-[#0F5132] hover:bg-[#0F5132] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
                       >
                         Read Letter
                       </button>
@@ -263,7 +263,7 @@ export function CircularsBoard({ circulars, loading }: CircularsBoardProps) {
                   ALL PAKISTAN CLERKS ASSOCIATION (APCA)
                 </h3>
                 <p className="font-display text-xs font-bold text-[#991B1B] sm:text-sm">
-                  SHAHEED SAAQI PAKISTAN · SINDH PROVINCIAL SECRETARIAT
+                  SHAHEED SAAQI PAKISTAN · CENTRAL SECRETARIAT
                 </p>
                 <p className="mt-1 max-w-xl text-[10px] sm:text-[11px] text-stone-600 leading-snug">
                   Recognized by the Government of Pakistan, Cabinet Secretariat Establishment

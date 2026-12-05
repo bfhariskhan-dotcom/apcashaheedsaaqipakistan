@@ -11,7 +11,7 @@
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     scrollbar-width: thin;
-    scrollbar-color: #0F5132 #ECEFE9;
+    scrollbar-color: #0F5132 #EDEFEE;
   }
 
   h1, h2, h3, .font-display {
@@ -26,13 +26,13 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #ECEFE9;
+  background: #EDEFEE;
 }
 
 ::-webkit-scrollbar-thumb {
   background-color: #0F5132;
   border-radius: 9999px;
-  border: 2px solid #ECEFE9;
+  border: 2px solid #EDEFEE;
 }
 
 ::-webkit-scrollbar-thumb:hover {

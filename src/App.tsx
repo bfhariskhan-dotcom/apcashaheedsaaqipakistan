@@ -112,7 +112,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#F9FAF8] text-stone-900">
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-[#EDEFEE] text-stone-900">
       <ScrollAndCursorFX />
 
       <HeaderAndTicker

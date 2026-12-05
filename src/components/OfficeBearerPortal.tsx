@@ -50,6 +50,7 @@ import type {
 } from '../types';
 import { formatCnic } from '../utils/imageCompress';
 import { uploadImageAsset } from '../utils/imgbbUpload';
+import { ApcaEmblem } from './ApcaEmblem';
 import { PrintableMembershipSheet } from './PrintableMembershipSheet';
 
 interface OfficeBearerPortalProps {
@@ -119,7 +120,7 @@ export function OfficeBearerPortal({
   const [circWing, setCircWing] = useState<OrganizationWing>('Sindh Provincial');
   const [circDate, setCircDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [circIssuedBy, setCircIssuedBy] = useState(
-    'Provincial Secretariat, APCA Shaheed Saaqi Sindh'
+    'Central Secretariat, APCA Shaheed Saaqi Pakistan'
   );
   const [circSubject, setCircSubject] = useState('');
   const [circBody, setCircBody] = useState('');
@@ -129,7 +130,7 @@ export function OfficeBearerPortal({
   // Blog state
   const [blogTitle, setBlogTitle] = useState('');
   const [blogCategory, setBlogCategory] = useState('Organization Update');
-  const [blogAuthor, setBlogAuthor] = useState('Provincial Secretariat, APCA Sindh');
+  const [blogAuthor, setBlogAuthor] = useState('Central Secretariat, APCA Shaheed Saaqi Pakistan');
   const [blogExcerpt, setBlogExcerpt] = useState('');
   const [blogContent, setBlogContent] = useState('');
   const [blogImages, setBlogImages] = useState<string[]>([]);
@@ -538,7 +539,8 @@ export function OfficeBearerPortal({
       <div className="relative my-4 w-full max-w-5xl rounded-lg border border-stone-300 bg-white shadow-2xl overflow-hidden">
         {/* Top Modal Header */}
         <div className="no-print flex items-center justify-between border-b border-stone-200 px-4 py-3.5 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <ApcaEmblem size="xs" />
             <Lock className="h-4 w-4 text-[#0F5132] shrink-0" />
             <h2
               id="office-portal-title"
@@ -606,7 +608,8 @@ export function OfficeBearerPortal({
             <div className="space-y-1">
               <h3 className="font-display text-2xl font-bold text-stone-900">Admin Login</h3>
               <p className="text-xs sm:text-sm text-stone-600">
-                Select one of the 3 Pakistan Central Admin accounts or sign in with your Sindh / official email.
+                Select one of the 3 Pakistan Central Admin accounts or sign in with your official
+                email.
               </p>
             </div>
 
@@ -629,7 +632,7 @@ export function OfficeBearerPortal({
                       }}
                       className={`text-left rounded-lg border p-3.5 transition-all cursor-pointer ${
                         isSelected
-                          ? 'border-[#0F5132] bg-[#F9FAF8] ring-2 ring-[#0F5132]/20'
+                          ? 'border-[#0F5132] bg-[#EDEFEE] ring-2 ring-[#0F5132]/20'
                           : 'border-stone-200 bg-white hover:border-stone-400'
                       }`}
                     >
@@ -666,7 +669,7 @@ export function OfficeBearerPortal({
                   className={`rounded-md border px-3 py-1.5 text-xs font-semibold transition-colors ${
                     selectedAdminId === 'sindh'
                       ? 'border-[#0F5132] bg-[#0F5132] text-white'
-                      : 'border-stone-200 bg-[#F9FAF8] text-stone-700 hover:border-stone-400'
+                      : 'border-stone-200 bg-[#EDEFEE] text-stone-700 hover:border-stone-400'
                   }`}
                 >
                   Sindh Chairman ({siteSettings.officialEmail})
@@ -744,7 +747,7 @@ export function OfficeBearerPortal({
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
                     activeTab === id
                       ? 'bg-[#0F5132] text-white'
-                      : 'border border-stone-200 bg-[#F9FAF8] text-stone-700 hover:bg-stone-100'
+                      : 'border border-stone-200 bg-[#EDEFEE] text-stone-700 hover:bg-stone-100'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -754,7 +757,7 @@ export function OfficeBearerPortal({
             </div>
 
             {portalFeedback && (
-              <div className="flex items-center justify-between rounded-md border border-[#0F5132]/30 bg-[#F9FAF8] px-4 py-2.5 text-xs font-medium text-[#0F5132]">
+              <div className="flex items-center justify-between rounded-md border border-[#0F5132]/30 bg-[#EDEFEE] px-4 py-2.5 text-xs font-medium text-[#0F5132]">
                 <span>{portalFeedback}</span>
                 <button
                   type="button"
@@ -804,7 +807,7 @@ export function OfficeBearerPortal({
                     Loading submitted membership forms...
                   </p>
                 ) : filteredMembers.length === 0 ? (
-                  <div className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-8 text-center">
+                  <div className="rounded-lg border border-stone-200 bg-[#EDEFEE] p-8 text-center">
                     <p className="text-sm font-medium text-stone-700">
                       No membership forms submitted yet.
                     </p>
@@ -833,7 +836,7 @@ export function OfficeBearerPortal({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <form
                   onSubmit={handleCreateNews}
-                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
+                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#EDEFEE] p-4 space-y-3"
                 >
                   <h3 className="font-display text-base font-bold text-stone-900">
                     Publish Breaking News
@@ -945,7 +948,7 @@ export function OfficeBearerPortal({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <form
                   onSubmit={handleCreateCircular}
-                  className="lg:col-span-6 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
+                  className="lg:col-span-6 rounded-lg border border-stone-200 bg-[#EDEFEE] p-4 space-y-3"
                 >
                   <h3 className="font-display text-base font-bold text-stone-900">
                     Publish Letter / Notification / Circular
@@ -1133,7 +1136,7 @@ export function OfficeBearerPortal({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <form
                   onSubmit={handleCreateBlog}
-                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
+                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#EDEFEE] p-4 space-y-3"
                 >
                   <h3 className="font-display text-base font-bold text-stone-900">
                     Publish New Blog Article
@@ -1303,7 +1306,7 @@ export function OfficeBearerPortal({
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <form
                   onSubmit={handleCreateEvent}
-                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 space-y-3"
+                  className="lg:col-span-5 rounded-lg border border-stone-200 bg-[#EDEFEE] p-4 space-y-3"
                 >
                   <h3 className="font-display text-base font-bold text-stone-900">
                     Add Upcoming Event
@@ -1487,7 +1490,7 @@ export function OfficeBearerPortal({
             {activeTab === 'settings' && (
               <form
                 onSubmit={handleSaveSettings}
-                className="mx-auto max-w-2xl rounded-lg border border-stone-200 bg-[#F9FAF8] p-5 space-y-4"
+                className="mx-auto max-w-2xl rounded-lg border border-stone-200 bg-[#EDEFEE] p-5 space-y-4"
               >
                 <h3 className="font-display text-base font-bold text-stone-900">
                   Website Contact &amp; Channel Settings

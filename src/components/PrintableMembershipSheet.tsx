@@ -70,13 +70,13 @@ export function PrintableMembershipSheet({
           )}
         </div>
 
-        <div className="mt-2.5 border-y-2 border-stone-900 bg-[#F9FAF8] py-1 text-center text-xs font-bold tracking-[0.12em] text-stone-900 sm:bg-transparent sm:text-sm">
+        <div className="mt-2.5 border-y-2 border-stone-900 bg-[#EDEFEE] py-1 text-center text-xs font-bold tracking-[0.12em] text-stone-900 sm:bg-transparent sm:text-sm">
           MEMBERSHIP FORM
         </div>
       </div>
 
       {/* Mobile CNIC Card (cleanly formatted without wrapping digit boxes) */}
-      <div className="mt-3 rounded border border-stone-300 bg-[#F9FAF8] p-2.5 sm:hidden print:hidden">
+      <div className="mt-3 rounded border border-stone-300 bg-[#EDEFEE] p-2.5 sm:hidden print:hidden">
         <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-stone-600">
           <span>Member CNIC #</span>
           {applicationRef && (
@@ -218,7 +218,7 @@ export function PrintableMembershipSheet({
       </table>
 
       {/* Declaration & Signature */}
-      <p className="mt-3 rounded border border-stone-200 bg-[#F9FAF8] p-2.5 text-[11px] leading-relaxed text-stone-800 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+      <p className="mt-3 rounded border border-stone-200 bg-[#EDEFEE] p-2.5 text-[11px] leading-relaxed text-stone-800 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
         I shall abide by all the contents of Memorandum of the Association (APCA &lsquo;Shaheed
         Saqi&rsquo; Pakistan) &amp; all the By-laws promulgated therein under from time to time. My
         Bio-data and service particulars as mentioned supra.
@@ -244,7 +244,7 @@ export function PrintableMembershipSheet({
             </li>
           </ul>
         </div>
-        <div className="rounded border border-stone-200 bg-[#F9FAF8] p-2.5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
+        <div className="rounded border border-stone-200 bg-[#EDEFEE] p-2.5 text-center sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
           <p className="min-w-44 border-b border-stone-800 pb-1 font-display italic text-sm font-semibold text-stone-900">
             {data.signatureName || (
               <span className="not-italic text-xs font-normal text-stone-400">Pending signature</span>

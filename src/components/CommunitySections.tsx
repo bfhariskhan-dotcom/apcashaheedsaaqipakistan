@@ -55,7 +55,7 @@ const TERMS_SLIDES = [
   {
     clause: '03. Official Document Authenticity',
     title: 'Authorized Letters & Circulars Only',
-    body: 'Only notifications, letters, and circulars bearing valid reference numbers from the Central or Sindh Provincial Secretariat published on apcashaheedsaaqipakistan.com are recognized as official.',
+    body: 'Only notifications, letters, and circulars bearing valid reference numbers from the Central Secretariat published on apcashaheedsaaqipakistan.com are recognized as official.',
   },
   {
     clause: '04. Membership Number & Office Use',
@@ -105,7 +105,7 @@ export function CommunitySections({
   return (
     <>
       {/* Events Section */}
-      <section id="events" className="no-print border-b border-stone-200 bg-white">
+      <section id="events" className="no-print border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
           <RevealBlock>
             <div className="max-w-2xl space-y-1.5">
@@ -119,14 +119,14 @@ export function CommunitySections({
                 Upcoming Organization Events
               </h2>
               <p className="hidden sm:block text-sm leading-relaxed text-stone-600">
-                Provincial Executive Council sessions, district membership camps, and coordination
-                conferences across Sindh and Pakistan.
+                Executive Council sessions, district membership camps, and coordination conferences
+                across Pakistan.
               </p>
             </div>
           </RevealBlock>
 
           {events.length === 0 ? (
-            <div className="mt-6 rounded-lg border border-stone-200 bg-[#F9FAF8] p-8 text-center text-sm text-stone-600">
+            <div className="mt-6 rounded-lg border border-stone-300/80 bg-white p-8 text-center text-sm text-stone-600">
               No upcoming events scheduled yet.
             </div>
           ) : (
@@ -142,7 +142,7 @@ export function CommunitySections({
               return (
                 <article
                   key={evt.id}
-                  className="flex flex-col justify-between overflow-hidden rounded-lg border border-stone-200 bg-[#F9FAF8] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm min-w-0"
+                  className="flex flex-col justify-between overflow-hidden rounded-lg border border-stone-300/80 bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm min-w-0"
                 >
                   <div>
                     <button
@@ -214,7 +214,7 @@ export function CommunitySections({
       </section>
 
       {/* Blogs & Articles Section */}
-      <section id="blogs" className="no-print border-b border-stone-200 bg-[#F9FAF8]">
+      <section id="blogs" className="no-print border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
           <RevealBlock>
             <div className="max-w-2xl space-y-1.5">
@@ -300,7 +300,7 @@ export function CommunitySections({
                     <button
                       type="button"
                       onClick={() => setActiveBlog(post)}
-                      className="rounded border border-[#0F5132]/30 bg-[#F9FAF8] px-2.5 py-1 text-xs font-semibold text-[#0F5132] hover:bg-[#0F5132] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="rounded border border-[#0F5132]/30 bg-[#EDEFEE] px-2.5 py-1 text-xs font-semibold text-[#0F5132] hover:bg-[#0F5132] hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       Read Article
                     </button>
@@ -314,7 +314,7 @@ export function CommunitySections({
       </section>
 
       {/* Terms & Conditions Carousel + FAQs */}
-      <section id="faqs" className="no-print border-b border-stone-200 bg-white">
+      <section id="faqs" className="no-print border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto max-w-[1200px] px-4 py-9 sm:px-6 sm:py-14">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
             {/* Left: Terms & Conditions Interactive Carousel */}
@@ -328,7 +328,7 @@ export function CommunitySections({
                 </h2>
               </div>
 
-              <div className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 sm:p-6">
+              <div className="rounded-lg border border-stone-300/80 bg-white p-4 sm:p-6">
                 <div className="flex items-center justify-between text-[11px] sm:text-xs text-stone-500">
                   <span className="font-mono font-semibold text-[#0F5132]">
                     {currentSlide.clause}

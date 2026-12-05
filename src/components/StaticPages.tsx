@@ -35,11 +35,11 @@ export function AboutUsPage({
   onNavigatePage,
 }: StaticPageProps) {
   return (
-    <article className="bg-white border-b border-stone-200">
+    <article className="bg-[#EDEFEE] border-b border-stone-300/80">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
         <PageBackBar onBackHome={() => onNavigatePage('home', 'overview')} />
 
-        <div className="flex flex-col gap-6 border-b border-stone-200 pb-8 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-6 border-b border-stone-300/80 pb-8 sm:flex-row sm:items-center">
           <ApcaEmblem size="lg" />
           <div className="space-y-2">
             <p className="text-xs font-semibold tracking-wider text-[#0F5132] uppercase">
@@ -49,13 +49,12 @@ export function AboutUsPage({
               All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan
             </h1>
             <p className="text-sm text-stone-600">
-              Sindh Provincial &amp; Pakistan Central Secretariats · Over 30 Years of Active
-              Service
+              All Pakistan Central Secretariat · Over 30 Years of Active Service
             </p>
           </div>
         </div>
 
-        <div className="mt-8 overflow-hidden rounded-lg border border-stone-200 bg-stone-50">
+        <div className="mt-8 overflow-hidden rounded-lg border border-stone-300/80 bg-white">
           <SiteImage
             src={SITE_IMAGES.heritagePakistanCivic}
             alt="Pakistani Civic Administrative Heritage"
@@ -64,12 +63,48 @@ export function AboutUsPage({
           />
         </div>
 
+        <div className="mt-8 rounded-lg border border-stone-300/80 bg-white p-5 sm:p-6 space-y-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-[#991B1B] uppercase">
+              Guiding Legacy
+            </p>
+            <h2 className="mt-0.5 font-display text-2xl font-bold text-stone-900">
+              Shaheed Muhammad Ishaque Saqi
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-md border border-stone-200 bg-[#EDEFEE]/70 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F5132]">
+                Our Mission
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-stone-900 leading-relaxed">
+                To protect the self-respect/dignity of the public servants.
+              </p>
+            </div>
+            <div className="rounded-md border border-stone-200 bg-[#EDEFEE]/70 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F5132]">
+                Our Manifesto
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-stone-900 leading-relaxed">
+                To strengthen and protect Government Institutions &amp; Departments.
+              </p>
+            </div>
+            <div className="rounded-md border border-stone-200 bg-[#EDEFEE]/70 p-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#0F5132]">
+                Our Struggle
+              </p>
+              <p className="mt-1.5 text-sm font-medium text-stone-900 leading-relaxed">
+                To improve the economic status of public servants.
+              </p>
+            </div>
+          </div>
+        </div>
+
         <div className="mt-8 space-y-6 text-base leading-relaxed text-stone-700 max-w-prose">
           <p>
             All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan is a constitutionally
             recognized representative organization dedicated to safeguarding the dignity, service
-            rights, pay parity, and welfare of clerical and ministerial employees across Pakistan
-            and Sindh.
+            rights, pay parity, and welfare of clerical and ministerial employees across Pakistan.
           </p>
 
           <p>
@@ -78,7 +113,7 @@ export function AboutUsPage({
             Cabinet Secretariat Establishment Division, vide{' '}
             <strong className="font-mono">Letter No. 17/7/75-F-I</strong>, Islamabad, dated{' '}
             <strong className="font-mono">09-04-1974</strong>, our organization carries more than
-            thirty years of uninterrupted grassroots and provincial advocacy.
+            thirty years of uninterrupted grassroots and nationwide advocacy.
           </p>
 
           <h2 className="pt-4 font-display text-2xl font-bold text-stone-900">
@@ -115,7 +150,7 @@ export function AboutUsPage({
                 {officeBearers.map((leader) => (
                   <div
                     key={leader.id}
-                    className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-4 text-sm"
+                    className="rounded-lg border border-stone-300/80 bg-white p-4 text-sm"
                   >
                     <p className="text-xs font-semibold text-[#0F5132]">{leader.wing}</p>
                     <p className="mt-0.5 font-display font-bold text-stone-900">{leader.name}</p>
@@ -130,7 +165,7 @@ export function AboutUsPage({
           <h2 className="pt-4 font-display text-2xl font-bold text-stone-900">
             Secretariat Contact Information
           </h2>
-          <div className="rounded-lg border border-stone-200 bg-[#F9FAF8] p-5 text-sm space-y-1.5">
+          <div className="rounded-lg border border-stone-300/80 bg-white p-5 text-sm space-y-1.5">
             <p>
               <strong>Official Domain:</strong>{' '}
               <span className="font-mono">{siteSettings.domainName}</span>
@@ -179,7 +214,7 @@ export function AboutUsPage({
 
 export function PrivacyPolicyPage({ siteSettings, onNavigatePage }: StaticPageProps) {
   return (
-    <article className="bg-white border-b border-stone-200">
+    <article className="bg-[#EDEFEE] border-b border-stone-300/80">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
         <PageBackBar onBackHome={() => onNavigatePage('home', 'overview')} />
 
@@ -216,8 +251,8 @@ export function PrivacyPolicyPage({ siteSettings, onNavigatePage }: StaticPagePr
             </h2>
             <p>
               Submitted membership records are used strictly by authorized Office Bearers of APCA
-              Shaheed Saaqi Pakistan &amp; Sindh to verify member eligibility, allocate official
-              6-digit Membership Numbers, maintain district registries, and coordinate clerical staff
+              Shaheed Saaqi Pakistan to verify member eligibility, allocate official 6-digit
+              Membership Numbers, maintain district registries, and coordinate clerical staff
               welfare or service-matter assistance.
             </p>
           </section>
@@ -240,7 +275,7 @@ export function PrivacyPolicyPage({ siteSettings, onNavigatePage }: StaticPagePr
             </h2>
             <p>
               Members may request corrections or removal of their registration records by contacting
-              the Provincial Secretariat at{' '}
+              the Central Secretariat at{' '}
               <a
                 href={`mailto:${siteSettings.officialEmail}`}
                 className="text-[#0F5132] hover:underline"
@@ -258,11 +293,11 @@ export function PrivacyPolicyPage({ siteSettings, onNavigatePage }: StaticPagePr
 
 export function TermsConditionsPage({ siteSettings, onNavigatePage }: StaticPageProps) {
   return (
-    <article className="bg-white border-b border-stone-200">
+    <article className="bg-[#EDEFEE] border-b border-stone-300/80">
       <div className="mx-auto max-w-[960px] px-4 py-12 sm:px-6 lg:py-16">
         <PageBackBar onBackHome={() => onNavigatePage('home', 'overview')} />
 
-        <div className="border-b border-stone-200 pb-6 space-y-2">
+        <div className="border-b border-stone-300/80 pb-6 space-y-2">
           <p className="text-xs font-semibold tracking-wider text-[#0F5132] uppercase">
             Memorandum &amp; Portal Rules
           </p>
@@ -270,7 +305,7 @@ export function TermsConditionsPage({ siteSettings, onNavigatePage }: StaticPage
             Terms &amp; Conditions
           </h1>
           <p className="font-mono text-xs text-stone-500">
-            APCA Shaheed Saaqi Pakistan &amp; Sindh · {siteSettings.domainName}
+            APCA Shaheed Saaqi Pakistan · {siteSettings.domainName}
           </p>
         </div>
 

@@ -29,7 +29,7 @@ export function HeaderAndTicker({
   return (
     <div className="no-print">
       {/* Clean Responsive Header: Large Logo Only (no text clutter), 3-line Menu on Mobile */}
-      <header className="border-b border-stone-200 bg-white">
+      <header className="border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
           {/* Zone 1: Large Official Organization Logo Only */}
           <a
@@ -47,7 +47,7 @@ export function HeaderAndTicker({
           {/* Zone 2: Desktop Single-line Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-700"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-stone-800"
           >
             <a
               href="#home"
@@ -131,7 +131,7 @@ export function HeaderAndTicker({
         {mobileMenuOpen && (
           <nav
             aria-label="Mobile navigation"
-            className="border-t border-stone-200 bg-white px-4 py-4 md:hidden"
+            className="border-t border-stone-300/80 bg-[#EDEFEE] px-4 py-4 md:hidden"
           >
             <div className="flex flex-col space-y-1 text-sm font-medium text-stone-800">
               <button
