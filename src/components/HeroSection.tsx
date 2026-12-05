@@ -3,7 +3,6 @@ import type { SiteSettings } from '../types';
 import { ApcaEmblem } from './ApcaEmblem';
 import { RevealBlock } from './ScrollAndCursorFX';
 import { SiteImage } from './SiteImage';
-import { SITE_IMAGES } from '../assets/siteImages';
 
 interface HeroSectionProps {
   circularCount: number;
@@ -86,17 +85,13 @@ export function HeroSection({
             delay={0.06}
             className="lg:col-span-5 overflow-hidden rounded-lg border border-stone-300/80 bg-white flex flex-col min-w-0 shadow-xs"
           >
-            <div className="relative h-40 sm:h-48 w-full overflow-hidden border-b border-stone-200">
+            <div className="relative h-56 sm:h-64 w-full overflow-hidden border-b border-stone-200 bg-white">
               <SiteImage
-                src={SITE_IMAGES.heroSecretariatHall}
-                alt="APCA Shaheed Saaqi Pakistan Secretariat Conference Hall"
-                fallbackTitle="APCA Secretariat"
-                className="h-full w-full object-cover"
+                src="https://i.postimg.cc/y6Dy9KWz/Central-Secretariat-Coordination-Pakistan.jpg"
+                alt="APCA Shaheed Saaqi Pakistan Central Secretariat Office"
+                fallbackTitle="APCA Office"
+                className="h-full w-full object-cover object-[50%_55%]"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
-              <p className="absolute bottom-2.5 left-3.5 right-3.5 text-[11px] sm:text-xs font-medium text-white">
-                Central Secretariat Coordination Pakistan
-              </p>
             </div>
 
             <div className="flex flex-1 flex-col items-center justify-center p-5 sm:p-6 text-center bg-white">

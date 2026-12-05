@@ -3,6 +3,9 @@ import { Menu, Pause, Play, X } from 'lucide-react';
 import type { BreakingNewsItem, PageView } from '../types';
 import { ApcaEmblem } from './ApcaEmblem';
 
+export const HEADER_BANNER_URL =
+  'https://i.postimg.cc/BZjBD3tf/hearder-ka-baad.jpg';
+
 interface HeaderAndTickerProps {
   news: BreakingNewsItem[];
   currentPage: PageView;
@@ -28,10 +31,60 @@ export function HeaderAndTicker({
 
   return (
     <div className="no-print">
-      {/* Clean Responsive Header: Large Logo Only (no text clutter), 3-line Menu on Mobile */}
+      {/* 1. Top Bar: Continuous Marquee Breaking News Ticker */}
+      {activeNews.length > 0 && (
+        <div
+          className="border-b border-stone-800 bg-[#111827] text-white"
+          role="region"
+          aria-label="News Ticker"
+        >
+          <div className="mx-auto flex max-w-[1200px] items-center gap-2.5 px-3 py-2 sm:gap-3 sm:px-6">
+            <span className="bg-[#991B1B] px-2 py-0.5 text-[11px] font-semibold tracking-wider text-white whitespace-nowrap shrink-0 sm:px-2.5 sm:py-1 sm:text-xs">
+              <span className="sm:hidden">NEWS</span>
+              <span className="hidden sm:inline">BREAKING NEWS</span>
+            </span>
+
+            <div className="ticker-container relative min-w-0 flex-1 overflow-hidden">
+              <div
+                className="ticker-track items-center gap-6 sm:gap-8"
+                style={{ animationPlayState: paused ? 'paused' : 'running' }}
+              >
+                {[...activeNews, ...activeNews].map((item, idx) => (
+                  <button
+                    key={`${item.id}-${idx}`}
+                    type="button"
+                    onClick={() => onSelectNews(item)}
+                    className="inline-flex items-center gap-2 sm:gap-3 text-left text-xs sm:text-sm text-stone-100 hover:text-white hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <span className="font-mono text-[11px] sm:text-xs text-stone-400 tabular-nums">
+                      {item.publishedAt}
+                    </span>
+                    <span className="text-stone-500" aria-hidden="true">
+                      /
+                    </span>
+                    <span className="font-medium">{item.headline}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Resume news ticker' : 'Pause news ticker'}
+              className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs text-stone-300 hover:bg-white/10 hover:text-white transition-colors shrink-0"
+            >
+              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{paused ? 'Play' : 'Pause'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 2. Clean Responsive Header: Square Logo + Navigation */}
       <header className="border-b border-stone-300/80 bg-[#EDEFEE]">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
-          {/* Zone 1: Large Official Organization Logo Only */}
+          {/* Zone 1: Official Organization Logo */}
           <a
             href="#home"
             onClick={(e) => {
@@ -183,55 +236,19 @@ export function HeaderAndTicker({
         )}
       </header>
 
-      {/* Continuous Marquee News Ticker on Both Mobile & Desktop */}
-      {activeNews.length > 0 && (
-        <div
-          className="border-b border-stone-300 bg-[#111827] text-white"
-          role="region"
-          aria-label="News Ticker"
-        >
-          <div className="mx-auto flex max-w-[1200px] items-center gap-2.5 px-3 py-2 sm:gap-3 sm:px-6">
-            <span className="bg-[#991B1B] px-2 py-0.5 text-[11px] font-semibold tracking-wider text-white whitespace-nowrap shrink-0 sm:px-2.5 sm:py-1 sm:text-xs">
-              <span className="sm:hidden">NEWS</span>
-              <span className="hidden sm:inline">BREAKING NEWS</span>
-            </span>
-
-            <div className="ticker-container relative min-w-0 flex-1 overflow-hidden">
-              <div
-                className="ticker-track items-center gap-6 sm:gap-8"
-                style={{ animationPlayState: paused ? 'paused' : 'running' }}
-              >
-                {[...activeNews, ...activeNews].map((item, idx) => (
-                  <button
-                    key={`${item.id}-${idx}`}
-                    type="button"
-                    onClick={() => onSelectNews(item)}
-                    className="inline-flex items-center gap-2 sm:gap-3 text-left text-xs sm:text-sm text-stone-100 hover:text-white hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    <span className="font-mono text-[11px] sm:text-xs text-stone-400 tabular-nums">
-                      {item.publishedAt}
-                    </span>
-                    <span className="text-stone-500" aria-hidden="true">
-                      /
-                    </span>
-                    <span className="font-medium">{item.headline}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? 'Resume news ticker' : 'Pause news ticker'}
-              className="inline-flex items-center gap-1 rounded px-1.5 py-1 text-xs text-stone-300 hover:bg-white/10 hover:text-white transition-colors shrink-0"
-            >
-              {paused ? <Play className="h-3.5 w-3.5" /> : <Pause className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{paused ? 'Play' : 'Pause'}</span>
-            </button>
+      {/* 3. Full-Width Official Banner Image Directly Below Header */}
+      <div className="border-b border-stone-300/80 bg-[#EDEFEE]">
+        <div className="mx-auto max-w-[1200px] px-0 sm:px-6 py-0 sm:py-3">
+          <div className="overflow-hidden sm:rounded-lg sm:border sm:border-stone-300/80 bg-white shadow-xs">
+            <img
+              src={HEADER_BANNER_URL}
+              alt="All Pakistan Clerks Association (APCA) Shaheed Saaqi Pakistan Official Banner"
+              referrerPolicy="no-referrer"
+              className="block w-full h-auto object-contain"
+            />
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 }
